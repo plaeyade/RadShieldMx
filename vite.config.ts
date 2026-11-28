@@ -13,9 +13,17 @@ export default defineConfig(({ mode }) => {
   // Fase 9 (GitHub Pages): el CI construye con VITE_BASE_PATH=/RadShieldMx/ (el sitio vive en /<repo>/); en local,
   // Netlify, Vercel y Docker la base relativa './' sigue sirviendo desde cualquier carpeta.
   const base = process.env.VITE_BASE_PATH || './';
+  // Staging (`npm run build:staging`, docs/STAGING.md): la página lleva noindex para que el sitio de pruebas no se indexe.
+  const noindexStaging = {
+    name: 'radshield-noindex-staging',
+    transformIndexHtml: (html: string) =>
+      mode === 'staging'
+        ? html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />')
+        : html,
+  };
   return {
   base,
-  plugins: [react()],
+  plugins: [react(), noindexStaging],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

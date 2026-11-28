@@ -3,6 +3,9 @@
 Inventario de todas las banderas de funciones del frontend al 23-11-2026 (PR #79, vista 3D Babylon activa por omisión).
 Responde a «¿cuáles siguen apagadas?».
 
+Staging (desde el 27-11-2026): `.env.staging` + `npm run build:staging`, sólo Babylon encendida; calendario por etapas
+y checklist en [STAGING.md](STAGING.md).
+
 Hay dos clases:
 
 - **Banderas de compilación** (`import.meta.env.VITE_*`): se fijan al construir (`VITE_X=true npm run build`); no se
