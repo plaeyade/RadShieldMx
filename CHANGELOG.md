@@ -1,5 +1,15 @@
 # RadShield-MX - Fases recientes
 
+# Staging, etapa 1: sólo Babylon (2026-11-27)
+
+- `.env.staging` y `npm run build:staging` (`vite --mode staging`): vista 3D Babylon encendida y todas las demás banderas
+  apagadas de forma explícita (`HEATMAP_GPU`, `MENU_AVANZADO`, `VISORES_EN_REVISION`, `VISOR_*`, CAD, backend, SW…).
+- En modo staging, `index.html` lleva `noindex, nofollow`. El build de producción (Pages) no cambia.
+- `stagingBanderas.test.ts` impide encender en staging otra bandera fuera de su etapa. Calendario (Isodosis y Heat Map
+  15-12-2026 / 11-01-2027, visores 3D 25-01-2027, `HEATMAP_GPU` 08-02-2027, `MENU_AVANZADO` 22-02-2027, limpieza
+  01-03-2027), checklist y pasos de hosting en `docs/STAGING.md`.
+- «Guíame» sin cambio: muro norte 17.96 mm Pb / 213.77 mm concreto (humo y e2e contra el build de staging).
+
 # Vista 3D Babylon activa por omisión (2026-11-23)
 
 - Autorización del propietario (23-11-2026), sólo para la vista 3D Babylon: `VISOR_3D_BABYLON` pasa a activa por omisión;
