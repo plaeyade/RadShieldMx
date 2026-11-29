@@ -128,7 +128,7 @@ export function PanelElectronicaTID({ t, esc }: { t: EstadoTID; esc: number }) {
   );
 }
 
-export function PanelBunkerReal({ b, estadoEscena, nGlb }: { b: EstadoBunker; estadoEscena: string; nGlb: number }) {
+export function PanelBunkerReal({ b, estadoEscena, nGlb, nProcedurales = 0 }: { b: EstadoBunker; estadoEscena: string; nGlb: number; nProcedurales?: number }) {
   const setA = (k: keyof AjusteModelo) => (ev: React.ChangeEvent<HTMLInputElement>) => { const v = Number(ev.target.value); if (Number.isFinite(v)) b.setAjuste((a) => ({ ...a, [k]: v })); };
   return (
     <div className="flex flex-wrap items-center gap-2 text-[10px]" data-testid="bunker-modo">
@@ -144,8 +144,11 @@ export function PanelBunkerReal({ b, estadoEscena, nGlb }: { b: EstadoBunker; es
           </label>
         ))}
         {b.modelo && <button type="button" className="border rounded px-1.5" onClick={() => b.setModelo(null)}>quitar cuarto</button>}
+        <label className="flex items-center gap-1" title="Modelos 3D genéricos hechos en código, sin marca ni licencia de terceros (docs/MODELOS-3D-LIBRES.md)">
+          <input type="checkbox" checked={b.procedurales} onChange={(ev) => b.setProcedurales(ev.target.checked)} data-testid="bunker-procedurales" /> Modelos genéricos
+        </label>
         <span className="text-slate-500 dark:text-slate-400" data-testid="bunker-estado">
-          {b.mensaje || (b.modelo ? b.modelo.nombre : 'sin cuarto importado')} · {nGlb} GLB de equipo · {estadoEscena}
+          {b.mensaje || (b.modelo ? b.modelo.nombre : 'sin cuarto importado')} · {nGlb} GLB de equipo · {b.procedurales ? `${nProcedurales} modelos genéricos` : 'sin modelos genéricos'} · {estadoEscena}
           {!urlWebIfc() && ' · IFC: falta VITE_WEB_IFC_URL'}{!urlOcct() && ' · STEP: falta VITE_OCCT_IMPORT_URL'}
         </span>
       </>}

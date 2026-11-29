@@ -1,0 +1,480 @@
+{
+ "version": 1,
+ "actualizado": "2026-11-29",
+ "descripcion": "Manifiesto de modelos 3D usados por RadShield-MX en el modo «Real» (VITE_ELECTRONICA_TID_3D). Repositorio PÚBLICO: sólo entran modelos propios o con licencia que permita uso y redistribución (CC0, CC-BY con atribución). Los GLB licenciados del repositorio privado 3D-Models NO se listan aquí ni se copian (ver docs/MODELOS_EQUIPO_GLB.md).",
+ "reglas": [
+  "CC0: se puede usar y redistribuir sin atribución.",
+  "CC-BY 4.0: se puede usar y redistribuir con atribución (autor, título, enlace, licencia) en docs/MODELOS-3D-LIBRES.md y en la app.",
+  "CC-BY-NC, CC-BY-ND, «Standard/Editorial» de Sketchfab, o sin licencia explícita: NO.",
+  "Nada con marca, logotipo o copia del diseño de un fabricante, aunque la licencia del archivo sea libre."
+ ],
+ "modelos": [
+  {
+   "id": "gammacamara_spect",
+   "nombre": "Gammacámara SPECT de doble cabezal (genérica)",
+   "uso": "búnker / sala de gammacámara",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    2.15,
+    1.9,
+    2.4
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "cama_hospital",
+   "nombre": "Cama hospitalaria eléctrica",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    2.17,
+    1.0,
+    0.95
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "buro",
+   "nombre": "Buró",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.48,
+    0.77,
+    0.45
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "silla",
+   "nombre": "Silla de visita",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.58,
+    0.95,
+    0.5
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "mesa",
+   "nombre": "Mesa",
+   "uso": "pasillo / control",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.9,
+    0.75,
+    0.6
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "mesa_puente",
+   "nombre": "Mesa puente (de cama)",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.8,
+    0.93,
+    0.6
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "monitor_signos",
+   "nombre": "Monitor de signos vitales",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.32,
+    0.285,
+    0.125
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "bomba_infusion",
+   "nombre": "Bomba de infusión",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.2,
+    0.25,
+    0.21
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "oximetro",
+   "nombre": "Oxímetro de pulso",
+   "uso": "paciente",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.06,
+    0.042,
+    0.05
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "pulsera",
+   "nombre": "Pulsera de telemetría",
+   "uso": "paciente",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.086,
+    0.014,
+    0.077
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "camara_vigilancia",
+   "nombre": "Cámara de vigilancia (domo)",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.14,
+    0.08,
+    0.14
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "tv",
+   "nombre": "Televisión de pared",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    1.02,
+    0.62,
+    0.095
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "router_ap",
+   "nombre": "Punto de acceso Wi-Fi de techo",
+   "uso": "pasillo o cuarto",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.22,
+    0.073,
+    0.22
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "gateway_ble",
+   "nombre": "Gateway BLE",
+   "uso": "pasillo o cuarto",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.16,
+    0.1,
+    0.16
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "detector_area",
+   "nombre": "Monitor de área de radiación (pared)",
+   "uso": "cuarto / pasillo",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.27,
+    0.33,
+    0.095
+   ],
+   "anclaje": "centro",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "contaminometro",
+   "nombre": "Contaminómetro con sonda pancake",
+   "uso": "control / pasillo",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.21,
+    0.12,
+    0.2
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "camara_ionizacion",
+   "nombre": "Medidor de tasa de dosis (cámara de ionización)",
+   "uso": "control / egreso",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.1,
+    0.2,
+    0.28
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "sanitario",
+   "nombre": "Sanitario",
+   "uso": "baño del cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.42,
+    0.8,
+    0.56
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "lavabo",
+   "nombre": "Lavabo de pedestal",
+   "uso": "baño del cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.55,
+    0.97,
+    0.45
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  },
+  {
+   "id": "mampara_plomada",
+   "nombre": "Mampara plomada rodable",
+   "uso": "cuarto I-131",
+   "tipo": "procedural",
+   "fuente": "RadShield-MX (código propio)",
+   "url": "src/lib/modelos3d/procedurales.ts",
+   "autor": "Proyecto RadShield-MX (generado en código)",
+   "licencia": "La del repositorio RadShield-MX; sin licencia ni derechos de terceros",
+   "atribucionRequerida": false,
+   "redistribuible": true,
+   "marcaOLogotipo": false,
+   "dimensiones_m": [
+    0.75,
+    1.58,
+    0.45
+   ],
+   "anclaje": "piso",
+   "fechaVerificacion": "2026-11-29",
+   "verificacion": "Autoría propia: piezas geométricas simples (caja, cilindro, esfera, toro) con medidas genéricas; no deriva de ningún modelo, plano ni foto de un fabricante."
+  }
+ ],
+ "fuentesExternasEvaluadas": [
+  {
+   "fuente": "Poly Haven",
+   "url": "https://polyhaven.com/models",
+   "licenciaGeneral": "CC0 1.0 (todo el catálogo, según su página de licencia)",
+   "atribucionRequerida": false,
+   "estado": "no integrado",
+   "motivo": "El acceso a polyhaven.com quedó bloqueado en esta sesión (sin respuesta al permiso de red): no se pudo verificar modelo por modelo. Su catálogo es sobre todo mobiliario doméstico, sin equipo médico.",
+   "fechaIntento": "2026-11-29"
+  },
+  {
+   "fuente": "Kenney",
+   "url": "https://kenney.nl/assets",
+   "licenciaGeneral": "CC0 1.0 (según cada paquete)",
+   "atribucionRequerida": false,
+   "estado": "no integrado",
+   "motivo": "Acceso bloqueado en esta sesión. Estilo low-poly de juego; útil para muebles (Furniture Kit) si se quiere, previa verificación del paquete.",
+   "fechaIntento": "2026-11-29"
+  },
+  {
+   "fuente": "Sketchfab (filtro CC0 / CC-BY)",
+   "url": "https://sketchfab.com/search?features=downloadable&type=models",
+   "licenciaGeneral": "Por modelo: CC0, CC-BY 4.0, CC-BY-SA, CC-BY-NC… (sólo CC0 y CC-BY sirven aquí)",
+   "atribucionRequerida": "CC-BY: sí (autor, título, enlace, licencia)",
+   "estado": "no integrado",
+   "motivo": "Requiere cuenta para descargar y revisar autor y licencia uno por uno; acceso bloqueado en esta sesión. Riesgo: modelos que copian equipos de marca (diseño industrial protegido) aunque digan CC-BY.",
+   "fechaIntento": "2026-11-29"
+  },
+  {
+   "fuente": "NIH 3D",
+   "url": "https://3d.nih.gov",
+   "licenciaGeneral": "Por modelo (muchos CC-BY 4.0 o CC0); orientado a biomedicina y anatomía",
+   "atribucionRequerida": "según el modelo",
+   "estado": "no integrado",
+   "motivo": "Acceso bloqueado en esta sesión. Sirve para anatomía (maniquí de paciente) más que para equipo.",
+   "fechaIntento": "2026-11-29"
+  },
+  {
+   "fuente": "Smithsonian Open Access (3D)",
+   "url": "https://3d.si.edu",
+   "licenciaGeneral": "CC0 en los objetos marcados como Open Access",
+   "atribucionRequerida": false,
+   "estado": "no integrado",
+   "motivo": "Acceso bloqueado en esta sesión. Colección de objetos históricos; poco útil para un cuarto hospitalario actual.",
+   "fechaIntento": "2026-11-29"
+  }
+ ]
+}

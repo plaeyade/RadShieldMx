@@ -8,6 +8,7 @@
  * representación de siempre: caja de huella + toro de gantry). Ver `docs/MODELOS_EQUIPO_GLB.md`.
  */
 import type { MedicalEquipment } from './sceneBuilder';
+import { PATRON_GAMMACAMARA } from '@/lib/modelos3d/procedurales';
 
 export type ClaveModeloGlb =
   | 'elekta_versa_hd'
@@ -82,6 +83,8 @@ const OTRO_FABRICANTE = /varian|truebeam|halcyon|vitalbeam|ethos|clinac|primus|a
 /** Modelo GLB del equipo: primero por nombre (perfil del equipo); si no, por modalidad cuando no se nombra otro fabricante. */
 export function modeloGlbParaEquipo(equipo: Pick<MedicalEquipment, 'name' | 'kind'> & { ragTags?: readonly string[] }): ModeloEquipoGlb | null {
   const texto = [equipo.name, ...(equipo.ragTags ?? [])].join(' ');
+  // Una gammacámara o SPECT cae en la modalidad «gamma» de la escena (gammaKnife): no se le dibuja el Gamma Knife.
+  if (PATRON_GAMMACAMARA.test(texto) && !/gamma\s*knife|leksell/i.test(texto)) return null;
   const porNombre = MODELOS_EQUIPO_GLB.find((m) => m.patron.test(texto));
   if (porNombre) return porNombre;
   if (OTRO_FABRICANTE.test(texto)) return null;

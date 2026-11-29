@@ -29,6 +29,8 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { MallaImportada, AjusteModelo, FormatoBunker } from '@/lib/medical3D/importarBunkerReal';
+import { construirProcedural } from '@/lib/modelos3d/construirProcedural';
+import { MODELO_POR_FORMA, rotYHacia, type ModeloColocado } from '@/lib/modelos3d/procedurales';
 
 export interface EquipoEscena {
   id: string;
@@ -73,6 +75,13 @@ export interface DatosEscenaRF {
   equipos?: EquipoEscena[];
   glbEquipos?: GlbEquipoEscena[];
   modeloCuarto?: ModeloCuartoEscena | null;
+  /**
+   * Modo «Real»: dibujar los equipos, la cama y el mobiliario con los modelos genéricos procedurales
+   * (src/lib/modelos3d, propios, sin licencia de terceros; manifiesto en src/data/modelos3d/manifiesto.json).
+   */
+  procedurales?: boolean;
+  /** Mobiliario y equipos del búnker sin GLB (p. ej. la gammacámara) a dibujar con modelos procedurales. */
+  mobiliario?: ModeloColocado[];
 }
 
 export interface EscenaRF3D {
@@ -126,10 +135,25 @@ export function crearEscenaRF3D(canvas: HTMLCanvasElement, inicial: DatosEscenaR
     return plano;
   };
 
-  /** Primitiva etiquetada por forma (no hay modelo 3D con licencia compatible para estos equipos). */
-  const primitivaEquipo = (e: EquipoEscena, oscuro: boolean) => {
+  /**
+   * Equipo electrónico: en «Esquemático», primitiva etiquetada por forma; en «Real» con modelos procedurales, el modelo
+   * genérico (src/lib/modelos3d) con su carcasa del color del semáforo, mirando al paciente.
+   */
+  const primitivaEquipo = (e: EquipoEscena, oscuro: boolean, procedural?: { paciente?: { x_m: number; y_m: number } }) => {
     const X = e.x_m, Y = e.z_m, Z = -e.y_m;
     const [w, h, d] = e.tam_m;
+    const tipo = procedural ? MODELO_POR_FORMA[e.forma] : undefined;
+    if (tipo) {
+      const conSoporte = e.forma === 'monitor' || e.forma === 'bomba';
+      const { nodo } = construirProcedural(scene, tipo, raiz, { nombre: `eq-${e.id}`, oscuro, acento: e.color, alturaCentro_m: conSoporte ? e.z_m : undefined });
+      nodo.position = new Vector3(X, Y, Z);
+      if (procedural?.paciente) nodo.rotation.y = rotYHacia({ x_m: e.x_m, y_m: e.y_m }, procedural.paciente);
+      const anilloP = CreateTorus(`eq-${e.id}-rf`, { diameter: Math.max(w, d) + 0.22, thickness: 0.035, tessellation: 32 }, scene);
+      anilloP.position = new Vector3(X, Y - h / 2 - 0.04, Z);
+      anilloP.material = material(`eq-${e.id}-rf-m`, e.colorRF, { emisivo: 0.8 }); anilloP.parent = raiz; anilloP.isPickable = false;
+      etiqueta(`eq-${e.id}-et`, e.etiqueta, new Vector3(X, Y + h / 2 + 0.22, Z), oscuro, raiz);
+      return;
+    }
     const mat = material(`eq-${e.id}-m`, e.color, { emisivo: 0.45 });
     const piezas: AbstractMesh[] = [];
     const caja = (n: string, ww: number, hh: number, dd: number, p: Vector3, m = mat) => { const b = CreateBox(n, { width: ww, height: hh, depth: dd }, scene); b.position = p; b.material = m; b.parent = raiz; piezas.push(b); return b; };
@@ -153,10 +177,15 @@ export function crearEscenaRF3D(canvas: HTMLCanvasElement, inicial: DatosEscenaR
     piezas.forEach((p) => { p.isPickable = false; });
   };
 
-  const pacienteYCama = (p: NonNullable<DatosEscenaRF['paciente']>, oscuro: boolean) => {
+  const pacienteYCama = (p: NonNullable<DatosEscenaRF['paciente']>, oscuro: boolean, camaProcedural = false) => {
     const X = p.x_m, Z = -p.y_m;
-    const cama = CreateBox('rf-cama', { width: 2.0, height: 0.55, depth: 0.95 }, scene);
-    cama.position = new Vector3(X + 0.15, 0.275, Z); cama.material = material('rf-cama-m', oscuro ? '#cbd5e1' : '#e2e8f0'); cama.parent = raiz;
+    if (camaProcedural) {
+      const { nodo } = construirProcedural(scene, 'cama_hospital', raiz, { nombre: 'rf-cama', oscuro });
+      nodo.position = new Vector3(X + 0.15, 0, Z);
+    } else {
+      const cama = CreateBox('rf-cama', { width: 2.0, height: 0.55, depth: 0.95 }, scene);
+      cama.position = new Vector3(X + 0.15, 0.275, Z); cama.material = material('rf-cama-m', oscuro ? '#cbd5e1' : '#e2e8f0'); cama.parent = raiz;
+    }
     const torso = CreateCylinder('rf-paciente', { height: 1.45, diameter: 0.36 }, scene);
     torso.rotation.z = Math.PI / 2; torso.position = new Vector3(X + 0.2, p.z_m, Z); torso.material = material('rf-paciente-m', '#a855f7', { emisivo: 0.6 }); torso.parent = raiz;
     const cabeza = CreateSphere('rf-paciente-cabeza', { diameter: 0.24, segments: 12 }, scene);
@@ -172,7 +201,12 @@ export function crearEscenaRF3D(canvas: HTMLCanvasElement, inicial: DatosEscenaR
     raizReal.dispose(false, true);
     raizReal = new TransformNode('rf-raiz-real', scene);
     const nodo = raizReal;
-    if (!glbs.length && !cuarto) { alEstadoReal?.('Real: sin modelos (configura VITE_EQUIPO_GLB_BASE o importa el cuarto)'); return; }
+    if (!glbs.length && !cuarto) {
+      alEstadoReal?.(d.procedurales !== false
+        ? 'Real: modelos genéricos (para GLB de equipo configura VITE_EQUIPO_GLB_BASE; el cuarto se importa en glTF/GLB, IFC o STEP)'
+        : 'Real: sin modelos (configura VITE_EQUIPO_GLB_BASE o importa el cuarto)');
+      return;
+    }
     alEstadoReal?.('Real: cargando modelos…');
     const tareas: Promise<string>[] = [];
     if (glbs.length) {
@@ -289,8 +323,18 @@ export function crearEscenaRF3D(canvas: HTMLCanvasElement, inicial: DatosEscenaR
       const mp = new StandardMaterial(`rf-poste-m-${i}`, scene); mp.diffuseColor = hex(em.color); poste.material = mp; poste.parent = raiz;
     });
     d.mediciones.forEach((m, i) => esfera(`rf-med-${i}`, m.x_m, m.z_m, -m.y_m, 0.12, m.color));
-    if (d.paciente) pacienteYCama(d.paciente, oscuro);
-    (d.equipos ?? []).forEach((eq) => primitivaEquipo(eq, oscuro));
+    const conProcedurales = real && d.procedurales !== false;
+    if (d.paciente) pacienteYCama(d.paciente, oscuro, conProcedurales);
+    const proc = conProcedurales ? { paciente: d.paciente ? { x_m: d.paciente.x_m, y_m: d.paciente.y_m } : undefined } : undefined;
+    (d.equipos ?? []).forEach((eq) => primitivaEquipo(eq, oscuro, proc));
+    if (conProcedurales) {
+      (d.mobiliario ?? []).filter((m) => m.tipo !== 'cama_hospital' || !d.paciente).forEach((m) => {
+        const { nodo } = construirProcedural(scene, m.tipo, raiz, { nombre: `mob-${m.id}`, oscuro });
+        nodo.position = new Vector3(m.x_m, m.z_m, -m.y_m);
+        nodo.rotation.y = m.rotY;
+        if (m.etiqueta) etiqueta(`mob-${m.id}-et`, m.etiqueta, new Vector3(m.x_m, m.z_m + 0.45, -m.y_m), oscuro, raiz);
+      });
+    }
     if (real) { raizReal.setEnabled(true); cargarReal(d); } else raizReal.setEnabled(false);
   };
 
