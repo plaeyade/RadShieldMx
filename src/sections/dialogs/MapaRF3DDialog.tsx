@@ -10,7 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Layers3 } from 'lucide-react';
 import { useCanvasStore } from '@/stores/canvasStore';
-import { VISOR_3D_BABYLON } from '@/lib/featureFlags';
+import { ELECTRONICA_TID_3D, VISOR_3D_BABYLON } from '@/lib/featureFlags';
+import { barrerasCuartoI131, ESCALA_CUARTO_I131_M_PX, NOMBRE_CUARTO_I131, PACIENTE_CUARTO_I131 } from '@/lib/rf/ejemploCuartoI131';
+import { COLOR_SEMAFORO, corteTID, imagenCorteTID } from '@/lib/rf/electronicaTID';
+import { buildMedicalScene } from '@/lib/medical3D/sceneBuilder';
+import { colocacionModeloGlb } from '@/lib/medical3D/modelosEquipoGlb';
+import { LeyendaTID, PanelBunkerReal, PanelElectronicaTID } from './mapaRF3D/ElectronicaTID';
+import { pacienteDelPlano, useBunkerReal, useElectronicaTID, useTemaOscuro } from './mapaRF3D/usoElectronicaTID';
 import { MATERIALES_RF } from '@/lib/rf/materialesRF';
 import { paredesRFDesdePlano, type ParedRF } from '@/lib/rf/mapaRF';
 import { BANDAS_DAS_MHZ, SERVICIOS_RF, tablaAtenuacionPorBanda, MUROS_REFERENCIA, type ServicioRF } from '@/lib/rf/bandasRF';
@@ -80,9 +86,20 @@ function medicionesSinteticas(c: Campo3D, n = 40): Medicion[] {
 }
 
 export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
-  const plano = useCanvasStore((s) => s.floorPlan);
+  const planoProyecto = useCanvasStore((s) => s.floorPlan);
+  // VITE_ELECTRONICA_TID_3D: geometría del plano o el cuarto plomado de I-131 de ejemplo (sólo en el diálogo).
+  const [geom, setGeom] = useState<'plano' | 'ejemplo'>(ELECTRONICA_TID_3D ? 'ejemplo' : 'plano');
+  const plano = useMemo(() => (ELECTRONICA_TID_3D && geom === 'ejemplo'
+    ? { ...planoProyecto, name: NOMBRE_CUARTO_I131, scale_m_per_pixel: ESCALA_CUARTO_I131_M_PX, barriers: barrerasCuartoI131(), sources: [] }
+    : planoProyecto), [planoProyecto, geom]);
   const esc = plano.scale_m_per_pixel;
-  const [activos, setActivos] = useState<string[]>(['lte700', 'nr3500', 'wifi5', 'ble', 'wmts608', 'tvuhf']);
+  const [activos, setActivos] = useState<string[]>(ELECTRONICA_TID_3D
+    ? ['lte700', 'nr3500', 'wifi24', 'wifi5', 'ble', 'wmts608', 'tvuhf']
+    : ['lte700', 'nr3500', 'wifi5', 'ble', 'wmts608', 'tvuhf']);
+  const [capa3D, setCapa3D] = useState<'rf' | 'tid' | 'ambas'>(ELECTRONICA_TID_3D ? 'ambas' : 'rf');
+  const oscuro = useTemaOscuro();
+  const bunker = useBunkerReal();
+  const [estadoReal, setEstadoReal] = useState('');
   const [visible, setVisible] = useState('ble');
   const [techo, setTecho] = useState(3);
   const [losa, setLosa] = useState(150);
@@ -162,6 +179,29 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
   const nivelMostrado = campo ? (verFusion && fusion.r ? fusion.r.nivel : campo.nivel) : null;
   const corte = useMemo(() => (campo && nivelMostrado ? corteHorizontal({ ...campo, nivel: nivelMostrado }, z) : null), [campo, nivelMostrado, z]);
 
+  // ── Electrónica en el cuarto (TID) ──
+  const emisorDe = useCallback((id: string) => {
+    const s = SERVICIOS_RF.find((x) => x.id === id);
+    const e = s && s.tipoEmisor === 'interior' ? emisorInterior(s) : null;
+    return e ? { x: e.x, y: e.y, z_m: e.z_m } : null;
+  }, [emisorInterior]);
+  const pacientePorOmision = useMemo(() => (geom === 'ejemplo' && ELECTRONICA_TID_3D ? { ...PACIENTE_CUARTO_I131 } : pacienteDelPlano(plano.sources, huella)), [geom, plano.sources, huella]);
+  const tid = useElectronicaTID({ paredes, barrerasPlano: plano.barriers, esc, campo: ELECTRONICA_TID_3D ? campo : null, campos, emisorDe, pacientePorOmision });
+  const verTID = ELECTRONICA_TID_3D && capa3D !== 'rf' && !!tid.campoTID;
+  // En «volumen» la RF no se raya en cada corte (se vuelve ilegible): la conectividad queda en los anillos de los equipos.
+  const imagenTID = useCallback((zz: number, alfa: number, conRF = true) => tid.campoTID
+    ? imagenCorteTID(tid.campoTID, corteTID(tid.campoTID, zz), { alfa, rf: conRF && capa3D === 'ambas' && campo && nivelMostrado ? { nivel: corteHorizontal({ ...campo, nivel: nivelMostrado }, zz), umbral_dBm: campo.umbral_dBm } : undefined })
+    : null, [tid.campoTID, capa3D, campo, nivelMostrado]);
+  const glbEquipos = useMemo(() => {
+    if (!ELECTRONICA_TID_3D || bunker.modo !== 'real' || !plano.sources.length) return [];
+    // Mismo pipeline que la vista 3D del búnker: equipo de la escena médica → modelo GLB (VITE_EQUIPO_GLB_BASE).
+    return buildMedicalScene(plano).equipment
+      .filter((q) => !/captaci|uptake/i.test(q.name))
+      .map((q) => ({ q, c: colocacionModeloGlb(q) }))
+      .filter((x): x is { q: typeof x.q; c: NonNullable<typeof x.c> } => !!x.c)
+      .map(({ q, c }) => ({ id: q.id, url: c.url, posicion: [c.posicion[0], c.posicion[1], -c.posicion[2]] as [number, number, number], rotacionY: c.rotacionY, etiqueta: c.modelo.equipo }));
+  }, [bunker.modo, plano]);
+
   // ── Lienzo 2D (corte) ──
   const lienzo = useRef<HTMLCanvasElement | null>(null);
   const [lienzoMontado, setLienzoMontado] = useState(0);
@@ -181,7 +221,14 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
     ctx.clearRect(0, 0, cssW, cssH);
     const X = (x: number) => (x - campo.x0) * k, Y = (y: number) => (y - campo.y0) * k;
     const borde = (n: number) => Math.round(n * campo.celda_px * k * dpr) / dpr;
-    for (let j = 0; j < campo.ny; j++) for (let i = 0; i < campo.nx; i++) {
+    const imgTID = verTID ? imagenTID(z, 0.92) : null;
+    if (imgTID && typeof document !== 'undefined') {
+      const off = document.createElement('canvas');
+      off.width = imgTID.width; off.height = imgTID.height;
+      off.getContext('2d')?.putImageData(imgTID, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(off, 0, 0, cssW, cssH);
+    } else for (let j = 0; j < campo.ny; j++) for (let i = 0; i < campo.nx; i++) {
       const [r, g, b, a] = rgba(corte[j * campo.nx + i], campo.umbral_dBm);
       ctx.fillStyle = `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
       const x0 = borde(i), x1 = borde(i + 1), y0 = borde(j), y1 = borde(j + 1);
@@ -204,12 +251,20 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - Math.sin(az) * 26, ay + Math.cos(az) * 26); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.font = '10px sans-serif'; ctx.fillText(`${e.nombre} (az ${e.azimut_deg}°)`, Math.min(cssW - 110, Math.max(2, ax - 50)), Math.max(10, Math.min(cssH - 4, ay + (ay < cy ? 14 : -6))));
     }
+    if (ELECTRONICA_TID_3D && capa3D !== 'rf') {
+      if (tid.paciente) { ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(tid.paciente.x), Y(tid.paciente.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      for (const r of tid.resultados) {
+        ctx.fillStyle = COLOR_SEMAFORO[r.evaluacion.semaforo]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
+        ctx.fillRect(X(r.equipo.x) - 4, Y(r.equipo.y) - 4, 8, 8); ctx.strokeRect(X(r.equipo.x) - 4, Y(r.equipo.y) - 4, 8, 8);
+        ctx.fillStyle = oscuro ? '#f8fafc' : '#0f172a'; ctx.font = '9px sans-serif'; ctx.fillText(r.equipo.nombre.split(' ')[0], X(r.equipo.x) + 6, Y(r.equipo.y) + 3);
+      }
+    }
     for (const m of medVisibles) {
       const px = m.x_m / esc, py = m.y_m / esc;
       ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(X(px), Y(py), 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     }
-  }, [lienzoMontado, campo, corte, paredes, servicioVisible, emisorInterior, emisorExterior, medVisibles, esc]);
+  }, [lienzoMontado, campo, corte, paredes, servicioVisible, emisorInterior, emisorExterior, medVisibles, esc, verTID, imagenTID, z, capa3D, tid.paciente, tid.resultados, oscuro]);
 
   // ── Vista 3D (Babylon, carga diferida) ──
   const lienzo3D = useRef<HTMLCanvasElement | null>(null);
@@ -220,9 +275,13 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
 
   const datosEscena: DatosEscenaRF | null = useMemo(() => {
     if (!campo || !nivelMostrado) return null;
-    const cortes = modo3D === 'volumen'
-      ? campo.alturas_m.map((zz) => ({ z_m: zz, imagen: imagenCorte(campo, corteHorizontal({ ...campo, nivel: nivelMostrado }, zz), 0.55), alfa: 0.6 }))
-      : [{ z_m: z, imagen: imagenCorte(campo, corte!), alfa: 0.95 }];
+    const cortes = verTID
+      ? (modo3D === 'volumen'
+        ? campo.alturas_m.map((zz) => ({ z_m: zz, imagen: imagenTID(zz, 0.5, false)!, alfa: 0.55 }))
+        : [{ z_m: z, imagen: imagenTID(z, 0.92)!, alfa: 0.95 }])
+      : modo3D === 'volumen'
+        ? campo.alturas_m.map((zz) => ({ z_m: zz, imagen: imagenCorte(campo, corteHorizontal({ ...campo, nivel: nivelMostrado }, zz), 0.55), alfa: 0.6 }))
+        : [{ z_m: z, imagen: imagenCorte(campo, corte!), alfa: 0.95 }];
     const s = servicioVisible;
     const emisores: DatosEscenaRF['emisores'] = [];
     if (s.tipoEmisor === 'interior') { const e = emisorInterior(s); if (e) emisores.push({ x: e.x, y: e.y, z_m: e.z_m, color: '#2563eb', etiqueta: e.nombre }); }
@@ -236,8 +295,16 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       malla: { x0: campo.x0, y0: campo.y0, ancho_px: campo.nx * campo.celda_px, alto_px: campo.ny * campo.celda_px },
       emisores,
       mediciones: medVisibles.map((m) => ({ x_m: m.x_m, y_m: m.y_m, z_m: m.z_m, color: '#111827' })),
+      ...(ELECTRONICA_TID_3D ? {
+        tema: oscuro ? 'oscuro' as const : 'claro' as const,
+        modoBunker: bunker.modo,
+        paciente: tid.paciente ? { x_m: tid.paciente.x * esc, y_m: tid.paciente.y * esc, z_m: tid.p.zPaciente_m, etiqueta: `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq` } : undefined,
+        equipos: tid.equiposEscena,
+        glbEquipos,
+        modeloCuarto: bunker.modelo ? { clave: `${bunker.modelo.clave}|${JSON.stringify(bunker.ajuste)}`, formato: bunker.modelo.formato, archivo: bunker.modelo.archivo, mallas: bunker.modelo.mallas, ajuste: bunker.ajuste } : null,
+      } : {}),
     };
-  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles]);
+  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, tid.paciente, tid.p, tid.equiposEscena, glbEquipos]);
 
   useEffect(() => {
     if (!VISOR_3D_BABYLON || !lienzo3D.current || !datosEscena) return;
@@ -248,7 +315,7 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
     if (!gl) { setEstado3D('sin-webgl'); return; }
     import('@/lib/rf/escenaRF3D').then(({ crearEscenaRF3D }) => {
       if (cancelado || !lienzo3D.current) return;
-      escena.current = crearEscenaRF3D(lienzo3D.current, datosEscena);
+      escena.current = crearEscenaRF3D(lienzo3D.current, datosEscena, setEstadoReal);
       setEstado3D('listo');
     }).catch(() => setEstado3D('sin-webgl'));
     return () => { cancelado = true; };
@@ -282,6 +349,15 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
           frecuencia. Es una guía para ubicar antenas y repetidoras: el error típico es de 6 a 10 dB hasta fusionar
           mediciones. No es un cálculo de blindaje ni de dosis.
         </p>
+
+        {ELECTRONICA_TID_3D && (
+          <div className="flex flex-wrap items-center gap-3 text-[11px]" data-testid="tid-geometria">
+            <span className="font-semibold">Geometría:</span>
+            <label className="flex items-center gap-1"><input type="radio" checked={geom === 'ejemplo'} onChange={() => setGeom('ejemplo')} data-testid="tid-geom-ejemplo" /> {NOMBRE_CUARTO_I131}</label>
+            <label className="flex items-center gap-1"><input type="radio" checked={geom === 'plano'} onChange={() => setGeom('plano')} data-testid="tid-geom-plano" /> plano del proyecto</label>
+            <span className="text-slate-500 dark:text-slate-400">(el diálogo no modifica el plano)</span>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]" data-testid="rf3d-capas">
           {GRUPOS.map((g) => (
@@ -362,7 +438,7 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
                 <span data-testid="rf3d-z-valor">{z.toFixed(2)} m</span>
               </div>
               <canvas ref={refLienzo} className="border rounded" aria-label="Corte horizontal del nivel de señal" data-testid="rf3d-corte" />
-              <p className="text-[10px] text-slate-600"><span className="inline-block w-3 h-3 align-middle bg-green-500/70 mr-1" />≥ umbral + 30 dB · <span className="inline-block w-3 h-3 align-middle bg-red-500/70 mx-1" />en el umbral · <span className="inline-block w-3 h-3 align-middle bg-slate-500/60 mx-1" />sin servicio · ○ medición</p>
+              {verTID ? <LeyendaTID conRF={capa3D === 'ambas'} /> : <p className="text-[10px] text-slate-600"><span className="inline-block w-3 h-3 align-middle bg-green-500/70 mr-1" />≥ umbral + 30 dB · <span className="inline-block w-3 h-3 align-middle bg-red-500/70 mx-1" />en el umbral · <span className="inline-block w-3 h-3 align-middle bg-slate-500/60 mx-1" />sin servicio · ○ medición</p>}
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[11px]">
@@ -372,12 +448,23 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
                 {(['iso', 'planta', 'lateral'] as const).map((v) => <button key={v} type="button" className="border rounded px-1.5" data-testid={`rf3d-vista-${v}`} onClick={() => escena.current?.vista(v)}>{v}</button>)}
                 <span className="text-slate-500" data-testid="rf3d-estado-3d">{estado3D}</span>
               </div>
+              {ELECTRONICA_TID_3D && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px]" data-testid="tid-capa3d">
+                  <span className="font-semibold">Capa</span>
+                  {([['rf', 'RF (conectividad)'], ['tid', 'Dosis TID (daño)'], ['ambas', 'Ambas']] as const).map(([v, t]) => (
+                    <label key={v} className="flex items-center gap-1"><input type="radio" checked={capa3D === v} onChange={() => setCapa3D(v)} data-testid={`tid-capa-${v}`} /> {t}</label>
+                  ))}
+                </div>
+              )}
+              {ELECTRONICA_TID_3D && <PanelBunkerReal b={bunker} estadoEscena={estadoReal} nGlb={glbEquipos.length} />}
               {VISOR_3D_BABYLON
                 ? <canvas ref={refLienzo3D} className="border rounded w-full h-[360px] touch-none" aria-label="Volumen 3D del nivel de señal" data-testid="rf3d-lienzo-3d" />
                 : <p className="text-[11px] text-slate-500">La vista 3D usa Babylon (VITE_VISOR_3D_BABYLON); está apagada en este build.</p>}
             </div>
           </div>
         )}
+
+        {ELECTRONICA_TID_3D && campo && <PanelElectronicaTID t={tid} esc={esc} />}
 
         <table className="w-full text-[10px]" data-testid="rf3d-cobertura">
           <thead><tr className="text-left text-slate-500"><th>Capa</th><th>f (MHz)</th><th>Emisor</th><th>Volumen: buena / marginal / sin servicio</th><th>Corte z = {z.toFixed(2)} m</th></tr></thead>

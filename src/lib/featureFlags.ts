@@ -126,6 +126,15 @@ export const MAPA_RF: boolean = import.meta.env.VITE_MAPA_RF === 'true';
  */
 export const MAPA_RF_3D: boolean = import.meta.env.VITE_MAPA_RF_3D === 'true';
 
+/**
+ * Electrónica en el cuarto de I-131 dentro del Mapa RF 3D (docs/ELECTRONICA-TID-3D.md, docs/BUNKER-REAL-3D.md): dosis
+ * total ionizante (Gy/año) en cada equipo con el paciente de I-131 y el blindaje del motor de dosis, semáforo frente a
+ * la susceptibilidad de sus componentes, heat map log (corte y volumen) superpuesto a la RF, cuarto plomado de ejemplo
+ * y selector de búnker «Esquemático / Real» (GLB de equipos + cuarto importado glTF/IFC/STEP). Requiere `MAPA_RF_3D`.
+ * `false` por omisión: el diálogo del Mapa RF 3D queda exactamente como antes.
+ */
+export const ELECTRONICA_TID_3D: boolean = import.meta.env.VITE_ELECTRONICA_TID_3D === 'true';
+
 export const NOTA_VISOR_EN_REVISION = 'En revisión: se reactivará con el motor de dosis unificado';
 
 /**
