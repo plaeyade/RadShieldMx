@@ -7,6 +7,10 @@ cortes 2D.
 
 Entrada: **Verificación → Mapa RF 3D (multi-señal)**.
 
+Con `VITE_ELECTRONICA_TID_3D` (apagada por omisión) el mismo diálogo suma la dosis acumulada en la electrónica del cuarto
+de I-131 superpuesta a la RF y el búnker «Esquemático / Real»: ver [ELECTRONICA-TID-3D.md](ELECTRONICA-TID-3D.md) y
+[BUNKER-REAL-3D.md](BUNKER-REAL-3D.md).
+
 ## 1. Capas
 
 | Capa | Frecuencia del cálculo | Emisor | Umbral (sin servicio / bueno) |

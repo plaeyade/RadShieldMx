@@ -31,6 +31,7 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 | `MENU_AVANZADO` / `VITE_MENU_AVANZADO` | apagada | Menú «Avanzado» de la barra superior (integraciones, rendimiento, CAD→Monte Carlo, agente de diseño, 3D en tiempo real). Apagada = sólo los 5 menús por etapa + Ayuda. |
 | `MAPA_RF` / `VITE_MAPA_RF` | apagada (desde el 28-11-2026) | Mapa RF de Bluetooth LE 2.4 GHz para la telemetría del paciente en aislamiento de I-131: RSSI con el modelo multi-pared, zonas muertas, puntos calientes y gateway sugerido (Verificación → «Mapa RF (Bluetooth)»). No calcula dosis de blindaje. Ver [MAPA-RF.md](MAPA-RF.md). |
 | `MAPA_RF_3D` / `VITE_MAPA_RF_3D` | apagada (desde el 28-11-2026) | Mapa RF 3D multi-señal: celular 700–3500 MHz, Wi-Fi 2.4/5/6 GHz, BLE, telemetría WMTS, repetidora/DAS y TV UHF, con atenuación por material y banda, cortes horizontales, volumen 3D en Babylon y fusión de mediciones (CSV/WebSocket, kriging/IDW) (Verificación → «Mapa RF 3D (multi-señal)»). Independiente de `MAPA_RF`. No calcula dosis. Ver [MAPA-RF-3D.md](MAPA-RF-3D.md). |
+| `ELECTRONICA_TID_3D` / `VITE_ELECTRONICA_TID_3D` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D (requiere `MAPA_RF_3D`): dosis total ionizante (Gy/año) en cada equipo electrónico con el paciente de I-131 y el blindaje del motor de dosis, semáforo frente a la susceptibilidad de sus componentes, heat map log (corte y volumen) superpuesto a la RF, cuarto plomado de ejemplo y búnker «Esquemático / Real» (GLB de equipos + cuarto glTF/IFC/STEP). No modifica el plano ni el blindaje. Ver [ELECTRONICA-TID-3D.md](ELECTRONICA-TID-3D.md) y [BUNKER-REAL-3D.md](BUNKER-REAL-3D.md). |
 
 ## 2. Banderas en tiempo de ejecución (`featureFlags`, `src/lib/featureFlags.ts`)
 
@@ -68,6 +69,8 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 |---|---|---|---|
 | `VITE_EQUIPO_GLB_BASE` | vacía (no se pide ningún GLB) | Ruta de los GLB a escala real del equipo en la vista Babylon. | `src/lib/medical3D/modelosEquipoGlb.ts` |
 | `VITE_EQUIPO_GLB_ORIENTACION_DEG` | 0 | Guiñada adicional de los GLB. | `src/lib/medical3D/modelosEquipoGlb.ts` |
+| `VITE_WEB_IFC_URL` | vacía (IFC no disponible) | Ruta al módulo `web-ifc-api.js` (con su `.wasm`) para importar el cuarto en IFC en el búnker «Real». | `src/lib/medical3D/importarBunkerReal.ts` |
+| `VITE_OCCT_IMPORT_URL` | vacía (STEP no disponible) | Ruta a `occt-import-js.js` (con su `.wasm`) para importar el cuarto o un blindaje en STEP. | `src/lib/medical3D/importarBunkerReal.ts` |
 | `VITE_MEDICAL_3D_UNITY_WEBGL_URL` | vacía | URL publicada del visor Unity WebGL. | `src/lib/medical3D/unityExternalViewerBridge.ts` |
 | `VITE_BACKEND_URL` | vacía (origen o `localhost:3000`) | URL del backend tRPC. | `src/providers/trpc.tsx` |
 | `VITE_GAMMA_URL` | vacía | Servicio GAMMA (biblioteca de referencias en vivo). | `src/lib/gammaCliente.ts` |
@@ -84,8 +87,25 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 
 - **Encendida por omisión:** sólo `VISOR_3D_BABYLON` (vista 3D Babylon, visual) y la histórica `aiPredictions`
   (sin efecto: nadie la lee). `debugMode` sigue a `DEV` (sólo en `npm run dev`).
-- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
+- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `ELECTRONICA_TID_3D`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
   `VISOR_ISOSUPERFICIE_3D`, `VISOR_DOSE_MAPPING_3D`, `DEPURACION_RENDER`, y todas las demás de las secciones 2 y 3.
 
 Las pruebas que fijan estos valores: `src/__tests__/dialogs/BabylonEquipoGlb.test.tsx` (Babylon encendida; GPU y menú
 avanzado apagados) y `src/__tests__/lib/featureFlagsMotorDosis.test.ts` (visores en revisión, GPU).
+
+## Calendario propuesto de reactivación (adelantado; PENDIENTE de autorización del propietario)
+
+Propuesta del informe del 28-11-2026. **No sustituye** al calendario vigente de [STAGING.md](STAGING.md) §3 hasta que
+el propietario lo autorice. Cada etapa sigue siendo un PR propio que cambia sólo sus líneas de `.env.staging`.
+
+| Bandera | Etapa | Staging propuesto | Producción propuesta | Depende de | ¿Autoriza el propietario? |
+|---|---|---|---|---|---|
+| `VITE_VISOR_3D_BABYLON` | 1 | 27-11-2026 (hecho) | publicada (#79) | — | ya autorizada |
+| `VITE_VISOR_ISODOSIS`, `VITE_VISOR_HEATMAP_AVANZADO` | 2 | 03-12-2026 | 17-12-2026 | prueba visor ↔ `doseFieldEngine` (ya verde); revisión del físico médico | sí |
+| `VITE_VISOR_ISOSUPERFICIE_3D`, `VITE_VISOR_DOSE_MAPPING_3D` | 3 | 10-12-2026 | 08-01-2027 | etapa 2 en staging sin incidencias | sí |
+| `VITE_HEATMAP_GPU` | 4 | 20-01-2027 | tras validación GPU = CPU | portar el shader WebGPU (hoy no existe) | sí |
+| `VITE_MENU_AVANZADO` | 5 | sin fecha en el calendario adelantado | — | revisar cada entrada del menú | sí (fecha por decidir) |
+| Limpieza (banderas históricas, `VISORES_EN_REVISION`) | 6 | 10-02-2027 | 10-02-2027 | etapas 2–4 publicadas | sí |
+| `VITE_MAPA_RF`, `VITE_MAPA_RF_3D`, `VITE_ELECTRONICA_TID_3D` | fuera del calendario | por decidir | por decidir | PR #85, #87 y el de esta bandera fusionados; validación con mediciones (RF) y TLD/OSL (TID) | sí |
+| `VITE_DEPURACION_RENDER`, `VITE_MEDICAL_3D_BABYLON_*`, `VITE_MEDICAL_3D_UNITY_*`, `VITE_CANVAS_*` | fuera del calendario | no se propone | — | herramientas de desarrollo o heredadas | — |
+| `VITE_ENABLE_*` (backend, service worker, PACS, Pyodide/OpenCV CDN, web scraper) | fuera del calendario | según despliegue | — | infraestructura de cada sitio | sí (por sitio) |
