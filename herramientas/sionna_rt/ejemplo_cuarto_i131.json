@@ -1,0 +1,296 @@
+{
+ "version": 1,
+ "nombre": "Cuarto plomado de I-131 (ejemplo sintético)",
+ "generado": "2026-11-29",
+ "unidades": "m",
+ "ejes": "x hacia la derecha del plano, y hacia abajo del plano (como RadShield), z hacia arriba; origen del plano",
+ "techo_m": 3,
+ "huella": {
+  "x0": 2,
+  "y0": 2,
+  "x1": 8,
+  "y1": 6.5
+ },
+ "losaTecho": {
+  "capas": [
+   {
+    "material": "concreto",
+    "espesor_mm": 150
+   }
+  ]
+ },
+ "losaPiso": {
+  "capas": [
+   {
+    "material": "concreto",
+    "espesor_mm": 150
+   }
+  ]
+ },
+ "paredes": [
+  {
+   "id": "i131-oeste",
+   "nombre": "Cuarto I-131 — muro oeste (exterior)",
+   "x1": 2,
+   "y1": 2,
+   "x2": 2,
+   "y2": 6.5,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-norte",
+   "nombre": "Cuarto I-131 — muro norte (cuarto vecino)",
+   "x1": 2,
+   "y1": 2,
+   "x2": 6,
+   "y2": 2,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-sur",
+   "nombre": "Cuarto I-131 — muro sur (pasillo)",
+   "x1": 2,
+   "y1": 6.5,
+   "x2": 6,
+   "y2": 6.5,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-este",
+   "nombre": "Cuarto I-131 — muro este (baño / servicio)",
+   "x1": 6,
+   "y1": 2,
+   "x2": 6,
+   "y2": 6.5,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-bano-norte",
+   "nombre": "Baño — muro norte",
+   "x1": 6,
+   "y1": 2,
+   "x2": 8,
+   "y2": 2,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-bano-este",
+   "nombre": "Baño — muro este",
+   "x1": 8,
+   "y1": 2,
+   "x2": 8,
+   "y2": 4,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  },
+  {
+   "id": "i131-bano-sur",
+   "nombre": "Baño — muro sur",
+   "x1": 6,
+   "y1": 4,
+   "x2": 8,
+   "y2": 4,
+   "capas": [
+    {
+     "material": "concreto",
+     "espesor_mm": 150
+    },
+    {
+     "material": "plomo",
+     "espesor_mm": 10
+    }
+   ]
+  }
+ ],
+ "emisores": [
+  {
+   "servicio": "lte700",
+   "f_MHz": 780,
+   "tipo": "exterior",
+   "azimut_deg": 45,
+   "elevacion_deg": 5,
+   "nivelFachada_dBm": -75,
+   "perdidaCuerpo_dB": 0
+  },
+  {
+   "servicio": "nr3500",
+   "f_MHz": 3450,
+   "tipo": "exterior",
+   "azimut_deg": 45,
+   "elevacion_deg": 5,
+   "nivelFachada_dBm": -85,
+   "perdidaCuerpo_dB": 0
+  },
+  {
+   "servicio": "wifi24",
+   "f_MHz": 2437,
+   "tipo": "interior",
+   "x_m": 5,
+   "y_m": 7.5,
+   "z_m": 2.7,
+   "pire_dBm": 20,
+   "perdidaCuerpo_dB": 0
+  },
+  {
+   "servicio": "wifi5",
+   "f_MHz": 5500,
+   "tipo": "interior",
+   "x_m": 5,
+   "y_m": 7.5,
+   "z_m": 2.7,
+   "pire_dBm": 23,
+   "perdidaCuerpo_dB": 0
+  },
+  {
+   "servicio": "ble",
+   "f_MHz": 2440,
+   "tipo": "interior",
+   "x_m": 5,
+   "y_m": 7.5,
+   "z_m": 2.7,
+   "pire_dBm": 0,
+   "perdidaCuerpo_dB": 10
+  },
+  {
+   "servicio": "wmts608",
+   "f_MHz": 611,
+   "tipo": "interior",
+   "x_m": 5,
+   "y_m": 7.5,
+   "z_m": 2.7,
+   "pire_dBm": 0,
+   "perdidaCuerpo_dB": 6
+  }
+ ],
+ "malla": {
+  "x0_m": 0.5,
+  "y0_m": 0.5,
+  "x1_m": 9.5,
+  "y1_m": 8,
+  "celda_m": 0.25,
+  "alturas_m": [
+   0.25,
+   0.75,
+   1.25,
+   1.75,
+   2.25,
+   2.75
+  ]
+ },
+ "juntas": [
+  {
+   "id": "puerta-jamba-izq",
+   "nombre": "Puerta: jamba izquierda",
+   "paredId": "i131-sur",
+   "tipo": "traslape",
+   "a_m": 2.6,
+   "b_m": 2.6,
+   "z0_m": 0,
+   "z1_m": 2.1,
+   "gap_mm": 3,
+   "traslape_mm": 25
+  },
+  {
+   "id": "puerta-jamba-der",
+   "nombre": "Puerta: jamba derecha",
+   "paredId": "i131-sur",
+   "tipo": "traslape",
+   "a_m": 3.6,
+   "b_m": 3.6,
+   "z0_m": 0,
+   "z1_m": 2.1,
+   "gap_mm": 3,
+   "traslape_mm": 25
+  },
+  {
+   "id": "puerta-cabezal",
+   "nombre": "Puerta: cabezal",
+   "paredId": "i131-sur",
+   "tipo": "traslape",
+   "a_m": 2.6,
+   "b_m": 3.6,
+   "z0_m": 2.1,
+   "z1_m": 2.1,
+   "gap_mm": 3,
+   "traslape_mm": 25
+  },
+  {
+   "id": "puerta-umbral",
+   "nombre": "Puerta: umbral sin plomo",
+   "paredId": "i131-sur",
+   "tipo": "rendija",
+   "a_m": 2.6,
+   "b_m": 3.6,
+   "z0_m": 0.02,
+   "z1_m": 0.02,
+   "gap_mm": 8,
+   "prof_mm": 50
+  },
+  {
+   "id": "pasacables-este",
+   "nombre": "Pasacables (tubo 50 mm, sin cable)",
+   "paredId": "i131-este",
+   "tipo": "pasacables",
+   "a_m": 1,
+   "b_m": 1,
+   "z0_m": 2.6,
+   "z1_m": 2.6,
+   "gap_mm": 0,
+   "diametro_mm": 50,
+   "largo_mm": 160
+  }
+ ]
+}

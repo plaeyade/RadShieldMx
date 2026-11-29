@@ -32,6 +32,8 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 | `MAPA_RF` / `VITE_MAPA_RF` | apagada (desde el 28-11-2026) | Mapa RF de Bluetooth LE 2.4 GHz para la telemetría del paciente en aislamiento de I-131: RSSI con el modelo multi-pared, zonas muertas, puntos calientes y gateway sugerido (Verificación → «Mapa RF (Bluetooth)»). No calcula dosis de blindaje. Ver [MAPA-RF.md](MAPA-RF.md). |
 | `MAPA_RF_3D` / `VITE_MAPA_RF_3D` | apagada (desde el 28-11-2026) | Mapa RF 3D multi-señal: celular 700–3500 MHz, Wi-Fi 2.4/5/6 GHz, BLE, telemetría WMTS, repetidora/DAS y TV UHF, con atenuación por material y banda, cortes horizontales, volumen 3D en Babylon y fusión de mediciones (CSV/WebSocket, kriging/IDW) (Verificación → «Mapa RF 3D (multi-señal)»). Independiente de `MAPA_RF`. No calcula dosis. Ver [MAPA-RF-3D.md](MAPA-RF-3D.md). |
 | `ELECTRONICA_TID_3D` / `VITE_ELECTRONICA_TID_3D` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D (requiere `MAPA_RF_3D`): dosis total ionizante (Gy/año) en cada equipo electrónico con el paciente de I-131 y el blindaje del motor de dosis, semáforo frente a la susceptibilidad de sus componentes, heat map log (corte y volumen) superpuesto a la RF, cuarto plomado de ejemplo y búnker «Esquemático / Real» (GLB de equipos + cuarto glTF/IFC/STEP). No modifica el plano ni el blindaje. Ver [ELECTRONICA-TID-3D.md](ELECTRONICA-TID-3D.md) y [BUNKER-REAL-3D.md](BUNKER-REAL-3D.md). |
+| `RF_JUNTAS_FDTD` / `VITE_RF_JUNTAS_FDTD` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D (requiere `MAPA_RF_3D`): fuga de RF por juntas y puertas del cuarto plomado con la tabla de onda completa FDTD 2D precalculada (`herramientas/rf_onda_completa`, `src/data/rf/fugaJuntasFDTD.json`): rendijas, traslapes y pasacables como fuentes locales y pérdida equivalente por muro frente al tope de fuga supuesto. No calcula dosis. Ver [RF-ONDA-COMPLETA-JUNTAS.md](RF-ONDA-COMPLETA-JUNTAS.md). |
+| `RF_SIONNA_MEDICIONES` / `VITE_RF_SIONNA_MEDICIONES` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D: exportar la escena para Sionna RT (`herramientas/sionna_rt`), importar y comparar su malla (u otra externa) con el modelo, e importar el CSV del protocolo de medición hacia la fusión. Ver [RF-SIONNA-RT.md](RF-SIONNA-RT.md) y [RF-PROTOCOLO-MEDICION.md](RF-PROTOCOLO-MEDICION.md). |
 
 ## 2. Banderas en tiempo de ejecución (`featureFlags`, `src/lib/featureFlags.ts`)
 
@@ -87,7 +89,7 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 
 - **Encendida por omisión:** sólo `VISOR_3D_BABYLON` (vista 3D Babylon, visual) y la histórica `aiPredictions`
   (sin efecto: nadie la lee). `debugMode` sigue a `DEV` (sólo en `npm run dev`).
-- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `ELECTRONICA_TID_3D`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
+- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `ELECTRONICA_TID_3D`, `RF_JUNTAS_FDTD`, `RF_SIONNA_MEDICIONES`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
   `VISOR_ISOSUPERFICIE_3D`, `VISOR_DOSE_MAPPING_3D`, `DEPURACION_RENDER`, y todas las demás de las secciones 2 y 3.
 
 Las pruebas que fijan estos valores: `src/__tests__/dialogs/BabylonEquipoGlb.test.tsx` (Babylon encendida; GPU y menú
@@ -109,3 +111,39 @@ el propietario lo autorice. Cada etapa sigue siendo un PR propio que cambia sól
 | `VITE_MAPA_RF`, `VITE_MAPA_RF_3D`, `VITE_ELECTRONICA_TID_3D` | fuera del calendario | por decidir | por decidir | PR #85, #87 y el de esta bandera fusionados; validación con mediciones (RF) y TLD/OSL (TID) | sí |
 | `VITE_DEPURACION_RENDER`, `VITE_MEDICAL_3D_BABYLON_*`, `VITE_MEDICAL_3D_UNITY_*`, `VITE_CANVAS_*` | fuera del calendario | no se propone | — | herramientas de desarrollo o heredadas | — |
 | `VITE_ENABLE_*` (backend, service worker, PACS, Pyodide/OpenCV CDN, web scraper) | fuera del calendario | según despliegue | — | infraestructura de cada sitio | sí (por sitio) |
+
+## Calendario adelantado v2, en paralelo y sin vacaciones (29-11-2026; PENDIENTE de autorización)
+
+Sustituye la propuesta anterior cuando el propietario la autorice. Hasta entonces sigue vigente
+[STAGING.md](STAGING.md) §3. Cada cambio de staging es un PR propio que toca sólo `.env.staging` y
+`stagingBanderas.test.ts`.
+
+**Beta** quiere decir encendida en staging (Cloudflare), con la leyenda «beta / no validado» en el diálogo, y nunca en
+el cálculo del blindaje.
+
+| Bandera / entregable | Beta en staging | Producción | En qué se basa la fecha |
+|---|---|---|---|
+| Staging Cloudflare (#84) | 30-11-2026 | — | Lo enciende el propietario: inicia sesión en Cloudflare, unos 15 min. Sin esto no hay beta en línea |
+| Revisar #88 y #89 | 30-11 → 01-12 | — | Autorización por número de PR; pruebas locales en verde |
+| `VITE_VISOR_ISODOSIS`, `VITE_VISOR_HEATMAP_AVANZADO` (etapa 2) | 01-12 | 08-12 | Las pruebas visor ↔ motor ya pasan. El físico médico revisa del 01 al 05-12, y luego una semana en staging |
+| `VITE_VISOR_ISOSUPERFICIE_3D`, `VITE_VISOR_DOSE_MAPPING_3D` (etapa 3) | 01-12, en paralelo con la 2 | 15-12 | Mismas pruebas y misma revisión. Dos semanas en staging, sin congelación de vacaciones |
+| `VITE_MENU_AVANZADO` (etapa 5) | 08-12 | 22-12 | Auditoría de las entradas del menú del 01 al 07-12, independiente de los visores |
+| `VITE_MAPA_RF`, `VITE_MAPA_RF_3D` | 01-12 | 18-12 como «guía»; validada el 08-01-2027 | Medición en el piloto de Toluca del 07 al 11-12; análisis del 14 al 16-12; criterio del protocolo §4 |
+| `VITE_RF_SIONNA_MEDICIONES` | 02-12, tras fusionar #89 | 18-12 | Sólo exporta e importa, con riesgo bajo. Depende de la anterior |
+| `VITE_RF_JUNTAS_FDTD` | 02-12 | 08-01-2027 | Gaps medidos con galgas y RSSI dentro y fuera del cuarto en la misma sesión de Toluca. Comparación del 14 al 18-12 |
+| `VITE_ELECTRONICA_TID_3D` | 02-12, tras fusionar #88 | 15-01-2027 como beta (lectura OSL de un mes); validada ≈ 15-03-2027 | Dosímetros puestos el 07-12. Lectura parcial el 07-01 más una semana de laboratorio; lectura trimestral ≈ 07-03 |
+| `VITE_HEATMAP_GPU` (etapa 4) | 21-12 | 11-01-2027 | Shader WGSL: tres semanas de desarrollo en paralelo desde el 30-11. Validar GPU = CPU en dos GPU: la NVIDIA del propietario y una integrada |
+| Limpieza (etapa 6) | 18-01-2027 | 25-01-2027 | Etapas 2 a 5 con una semana en producción |
+
+Se puede encender **ya** en beta, en cuanto staging esté activo y el PR correspondiente fusionado:
+
+- los cuatro visores, cuyas pruebas ya pasan;
+- `MAPA_RF` y `MAPA_RF_3D`;
+- `ELECTRONICA_TID_3D` (#88);
+- `RF_JUNTAS_FDTD` y `RF_SIONNA_MEDICIONES` (#89).
+
+**No** se puede todavía:
+
+- `HEATMAP_GPU`: el shader no existe;
+- `MENU_AVANZADO`: falta la auditoría;
+- `VITE_ENABLE_*`: dependen de la infraestructura de cada sitio.

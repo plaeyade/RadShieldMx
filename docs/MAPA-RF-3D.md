@@ -95,3 +95,8 @@ modificar el plano, CSV/JSON, IDW, kriging exacto + LOO de Dubrule contra el cá
 
 Trazado de rayos con reflexión/difracción (v2 del Mapa RF), varios pisos, importar muros con espesores reales desde
 STEP/IFC, calibración de `n` y del tope de fuga con las mediciones, y la exportación del mapa como anexo informativo.
+
+Onda completa y trazado de rayos (29-11-2026, banderas apagadas): fuga por juntas y puertas con FDTD
+([RF-ONDA-COMPLETA-JUNTAS.md](RF-ONDA-COMPLETA-JUNTAS.md), `VITE_RF_JUNTAS_FDTD`), Sionna RT y comparación de mallas
+([RF-SIONNA-RT.md](RF-SIONNA-RT.md)) y protocolo de medición ([RF-PROTOCOLO-MEDICION.md](RF-PROTOCOLO-MEDICION.md)),
+los dos últimos con `VITE_RF_SIONNA_MEDICIONES`.
