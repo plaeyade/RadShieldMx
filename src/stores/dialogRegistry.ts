@@ -53,7 +53,7 @@ const DIALOG_NAMES = new Set([
   'spatialDoseMap','regulatoryReport','multiLayerShield','sourceLibrary','isosurface3d',
   'pdfReport','sensitivityAnalysis','paretoOptimizer','parametric3d','designCompare',
   'alaraWizard','nuclideLibrary500','darkMode','dxfExport','doseSweep','reportManager',
-  'mapaRF',
+  'mapaRF', 'mapaRF3D',
 ]);
 
 /** Check if a dialog name is registered */
