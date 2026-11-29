@@ -29,6 +29,7 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 | `HEATMAP_GPU` / `VITE_HEATMAP_GPU` | apagada | Heat map del lienzo con el shader WebGPU; apagada = CPU con `doseFieldEngine` (el shader no está portado). |
 | `DEPURACION_RENDER` / `VITE_DEPURACION_RENDER` | apagada | Dibuja sobre el lienzo los HUD de depuración del renderer (F436–F445, F621–F695). |
 | `MENU_AVANZADO` / `VITE_MENU_AVANZADO` | apagada | Menú «Avanzado» de la barra superior (integraciones, rendimiento, CAD→Monte Carlo, agente de diseño, 3D en tiempo real). Apagada = sólo los 5 menús por etapa + Ayuda. |
+| `MAPA_RF` / `VITE_MAPA_RF` | apagada (desde el 28-11-2026) | Mapa RF de Bluetooth LE 2.4 GHz para la telemetría del paciente en aislamiento de I-131: RSSI con el modelo multi-pared, zonas muertas, puntos calientes y gateway sugerido (Verificación → «Mapa RF (Bluetooth)»). No calcula dosis de blindaje. Ver [MAPA-RF.md](MAPA-RF.md). |
 
 ## 2. Banderas en tiempo de ejecución (`featureFlags`, `src/lib/featureFlags.ts`)
 
@@ -82,7 +83,7 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 
 - **Encendida por omisión:** sólo `VISOR_3D_BABYLON` (vista 3D Babylon, visual) y la histórica `aiPredictions`
   (sin efecto: nadie la lee). `debugMode` sigue a `DEV` (sólo en `npm run dev`).
-- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
+- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
   `VISOR_ISOSUPERFICIE_3D`, `VISOR_DOSE_MAPPING_3D`, `DEPURACION_RENDER`, y todas las demás de las secciones 2 y 3.
 
 Las pruebas que fijan estos valores: `src/__tests__/dialogs/BabylonEquipoGlb.test.tsx` (Babylon encendida; GPU y menú

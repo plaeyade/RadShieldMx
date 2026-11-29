@@ -101,7 +101,7 @@ const LogFileAnalysisDialog = lazy(() => import('@/sections/dialogs/LogFileAnaly
 import CommandPalette, { DEFAULT_COMMANDS } from '@/sections/dialogs/CommandPalette';
 import UndoRedoHistoryPanel from '@/sections/dialogs/UndoRedoHistoryPanel';
 const ContextualHelpPanel = lazy(() => import('@/sections/ContextualHelpPanel'));
-import { HEATMAP_GPU, visorDisponible } from '@/lib/featureFlags';
+import { HEATMAP_GPU, MAPA_RF, visorDisponible } from '@/lib/featureFlags';
 // Visores en revisión (Fase 1 del motor de dosis): carga diferida y sólo se montan con
 // VISORES_EN_REVISION activa; DoseMapping3D arrastraba @react-three/* al chunk de entrada.
 const IsodosisViewer = lazy(() => import('@/sections/dialogs/IsodosisViewer'));
@@ -224,6 +224,8 @@ const SpatialDoseMapDialog = lazy(() => import('@/sections/dialogs/SpatialDoseMa
 const MultiLayerShieldDialog = lazy(() => import('@/sections/dialogs/MultiLayerShieldDialog'));
 // v115: Source Library
 const SourceLibraryDialog = lazy(() => import('@/sections/dialogs/SourceLibraryDialog'));
+// Mapa RF (Bluetooth LE): sólo con VITE_MAPA_RF=true; apagada, el chunk no se pide nunca.
+const MapaRFDialog = lazy(() => import('@/sections/dialogs/MapaRFDialog'));
 // v127: 3D Isosurface Dose Map
 const Isosurface3DDialog = lazy(() => import('@/sections/dialogs/Isosurface3DDialog'));
 // v117: PDF Report Generator
@@ -2279,6 +2281,7 @@ Factores de ocupacion NCRP 147 se aplicaran a las barreras detectadas.`,
         {/* v114-116: Multi-Layer Shield / Source Library / 3D Isosurface */}
         <LazyDialog name="multiLayerShield" component={MultiLayerShieldDialog} />
         <LazyDialog name="sourceLibrary" component={SourceLibraryDialog} />
+        {MAPA_RF && <LazyDialog name="mapaRF" component={MapaRFDialog} />}
         {visorDisponible('isosurface3d') && <LazyDialog name="isosurface3d" component={Isosurface3DDialog} />}
         {/* v117-120: Pareto / Parametric 3D */}
         <LazyDialog name="paretoOptimizer" component={ParetoOptimizerDialog} />

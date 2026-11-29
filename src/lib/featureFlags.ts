@@ -112,6 +112,13 @@ export function visor3DBabylonActivo(valor: string | undefined): boolean {
  */
 export const MENU_AVANZADO: boolean = import.meta.env.VITE_MENU_AVANZADO === 'true';
 
+/**
+ * Mapa RF (Bluetooth LE 2.4 GHz) para telemetría del paciente en aislamiento de I-131 (docs/MAPA-RF.md):
+ * RSSI por modelo multi-pared, zonas muertas, puntos calientes y gateway sugerido. `false` por omisión: sin entrada
+ * en el menú «Verificación» y sin montar el diálogo. No calcula dosis de blindaje ni toca el motor.
+ */
+export const MAPA_RF: boolean = import.meta.env.VITE_MAPA_RF === 'true';
+
 export const NOTA_VISOR_EN_REVISION = 'En revisión: se reactivará con el motor de dosis unificado';
 
 /**
