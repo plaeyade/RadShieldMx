@@ -119,3 +119,9 @@ medir el gap con galgas en 5 puntos por lado.
 | PC del propietario (23 núcleos) con `--parte k/23` | ≈ 15–30 s de reloj |
 | GPU NVIDIA con CuPy (`--gpu`) | no conviene: los dominios son de 10–20 mil celdas y domina el arranque de cada paso |
 | FDTD 3D de una puerta completa (1 × 2.1 m, celda de 1 mm) | `fdtd3d_abertura.py --estimar`: miles de millones de celdas; no hace falta, la 2D por metro de junta es la herramienta correcta |
+
+## Cuarto completo (cola de cálculo)
+
+La corrida de referencia del cuarto completo a 2.44 GHz con celdas de λ/10 en la GPU (C-01, autorizada el
+29-11-2026) está en `fdtd3d_cuarto.py` y `correr_c01_cuarto_completo.ps1`; ver [COLA-CALCULO.md](COLA-CALCULO.md). La
+onda completa sólo en juntas y puertas (este documento) sigue siendo la base del front.
