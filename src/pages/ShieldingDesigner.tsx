@@ -101,7 +101,7 @@ const LogFileAnalysisDialog = lazy(() => import('@/sections/dialogs/LogFileAnaly
 import CommandPalette, { DEFAULT_COMMANDS } from '@/sections/dialogs/CommandPalette';
 import UndoRedoHistoryPanel from '@/sections/dialogs/UndoRedoHistoryPanel';
 const ContextualHelpPanel = lazy(() => import('@/sections/ContextualHelpPanel'));
-import { HEATMAP_GPU, MAPA_RF, visorDisponible } from '@/lib/featureFlags';
+import { HEATMAP_GPU, MAPA_RF, MAPA_RF_3D, visorDisponible } from '@/lib/featureFlags';
 // Visores en revisión (Fase 1 del motor de dosis): carga diferida y sólo se montan con
 // VISORES_EN_REVISION activa; DoseMapping3D arrastraba @react-three/* al chunk de entrada.
 const IsodosisViewer = lazy(() => import('@/sections/dialogs/IsodosisViewer'));
@@ -226,6 +226,8 @@ const MultiLayerShieldDialog = lazy(() => import('@/sections/dialogs/MultiLayerS
 const SourceLibraryDialog = lazy(() => import('@/sections/dialogs/SourceLibraryDialog'));
 // Mapa RF (Bluetooth LE): sólo con VITE_MAPA_RF=true; apagada, el chunk no se pide nunca.
 const MapaRFDialog = lazy(() => import('@/sections/dialogs/MapaRFDialog'));
+// Mapa RF 3D multi-señal: sólo con VITE_MAPA_RF_3D=true; la escena Babylon se pide con import() al abrirlo.
+const MapaRF3DDialog = lazy(() => import('@/sections/dialogs/MapaRF3DDialog'));
 // v127: 3D Isosurface Dose Map
 const Isosurface3DDialog = lazy(() => import('@/sections/dialogs/Isosurface3DDialog'));
 // v117: PDF Report Generator
@@ -2282,6 +2284,7 @@ Factores de ocupacion NCRP 147 se aplicaran a las barreras detectadas.`,
         <LazyDialog name="multiLayerShield" component={MultiLayerShieldDialog} />
         <LazyDialog name="sourceLibrary" component={SourceLibraryDialog} />
         {MAPA_RF && <LazyDialog name="mapaRF" component={MapaRFDialog} />}
+        {MAPA_RF_3D && <LazyDialog name="mapaRF3D" component={MapaRF3DDialog} />}
         {visorDisponible('isosurface3d') && <LazyDialog name="isosurface3d" component={Isosurface3DDialog} />}
         {/* v117-120: Pareto / Parametric 3D */}
         <LazyDialog name="paretoOptimizer" component={ParetoOptimizerDialog} />

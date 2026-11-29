@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from
 import { useI18n } from '@/hooks/useI18n';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import {
-  Play, Wifi, Download, FileText, Microscope, FolderOpen, Box, Zap, Database, Cloud, ArrowUpDown, Upload, TrendingDown, Atom, CalendarDays, BarChart3, Gauge, Undo, Redo, Activity, Moon, Sun, Shield, DollarSign, ClipboardCheck, BookOpen, Library, Brain, GitCompareArrows, Crosshair, Calculator, Layers, Cpu, Scan, GitBranch, ChevronDown, Settings, ShieldCheck, PinOff, Keyboard, FileBarChart, Star, Radio, ScanLine, FileBox, HelpCircle, Compass, Stethoscope, Save, Plus, Siren, PenTool, MapPin, Languages, Pill, Contrast, Info, FileSearch, Bot, Share2, Shapes, MessageSquare, RefreshCw, LayoutTemplate, Trash2, FilePlus, User, LogIn, LogOut, ScanEye, Sparkles,
+  Play, Wifi, Layers3, Download, FileText, Microscope, FolderOpen, Box, Zap, Database, Cloud, ArrowUpDown, Upload, TrendingDown, Atom, CalendarDays, BarChart3, Gauge, Undo, Redo, Activity, Moon, Sun, Shield, DollarSign, ClipboardCheck, BookOpen, Library, Brain, GitCompareArrows, Crosshair, Calculator, Layers, Cpu, Scan, GitBranch, ChevronDown, Settings, ShieldCheck, PinOff, Keyboard, FileBarChart, Star, Radio, ScanLine, FileBox, HelpCircle, Compass, Stethoscope, Save, Plus, Siren, PenTool, MapPin, Languages, Pill, Contrast, Info, FileSearch, Bot, Share2, Shapes, MessageSquare, RefreshCw, LayoutTemplate, Trash2, FilePlus, User, LogIn, LogOut, ScanEye, Sparkles,
 } from 'lucide-react';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
@@ -17,7 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { F113_MODALITY_PROFILES, type F113ModalityProfileId } from '@/lib/f113ModalityProfiles';
 import { useAppStore } from '@/stores/appStore';
-import { MAPA_RF, MENU_AVANZADO } from '@/lib/featureFlags';
+import { MAPA_RF, MAPA_RF_3D, MENU_AVANZADO } from '@/lib/featureFlags';
 import { toast } from 'sonner';
 
 /* ─── mini icon component ─── */
@@ -514,6 +514,7 @@ export default function Toolbar(props: ToolbarRuntimeProps) {
               <SmartItem icon={ShieldCheck} iconColor="bg-emerald-600" label="Verificación del blindaje" onClick={invoke(onShieldingVerification, 'shieldingVerification')} desc="HVL/TVL y pruebas de blindaje" />
               <SmartItem icon={Crosshair} iconColor={c.physics} label={t('physics.doseMap')} onClick={invoke(onDoseMap, 'doseMap')} desc="Mapa de dosis e isodosis" />
               {MAPA_RF && <SmartItem testId="f12-verificacion-mapa-rf" icon={Wifi} iconColor="bg-blue-600" label="Mapa RF (Bluetooth)" onClick={() => openDialog('mapaRF')} desc="Señal BLE del paciente, zonas muertas y gateway" />}
+              {MAPA_RF_3D && <SmartItem testId="f12-verificacion-mapa-rf3d" icon={Layers3} iconColor="bg-sky-600" label="Mapa RF 3D (multi-señal)" onClick={() => openDialog('mapaRF3D')} desc="Celular, Wi-Fi, BLE, telemetría, DAS y TV; cortes, volumen y mediciones" />}
               <DropdownMenuSeparator />
               <SectionLabel label="Incertidumbre" color="text-indigo-600" />
               <SmartItem icon={Activity} iconColor="bg-emerald-600" label="Análisis de sensibilidad" onClick={invoke(onSensitivityAnalysis, 'sensitivityAnalysis')} desc="Tornado y variación paramétrica" />

@@ -119,6 +119,13 @@ export const MENU_AVANZADO: boolean = import.meta.env.VITE_MENU_AVANZADO === 'tr
  */
 export const MAPA_RF: boolean = import.meta.env.VITE_MAPA_RF === 'true';
 
+/**
+ * Mapa RF 3D multi-señal (docs/MAPA-RF-3D.md): celular, Wi-Fi, BLE, telemetría WMTS, DAS y TV UHF con atenuación por
+ * material y banda, cortes horizontales, volumen 3D (Babylon) y fusión de mediciones (kriging/IDW). `false` por omisión:
+ * sin entrada en «Verificación» y sin montar el diálogo. No calcula dosis ni toca el motor.
+ */
+export const MAPA_RF_3D: boolean = import.meta.env.VITE_MAPA_RF_3D === 'true';
+
 export const NOTA_VISOR_EN_REVISION = 'En revisión: se reactivará con el motor de dosis unificado';
 
 /**

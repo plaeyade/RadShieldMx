@@ -93,6 +93,8 @@ const DIALOG_NAMES = [
   "evidencePack",
   // Mapa RF (Bluetooth LE) para telemetría del paciente; sólo se monta con VITE_MAPA_RF=true (docs/MAPA-RF.md).
   "mapaRF",
+  // Mapa RF 3D multi-señal; sólo se monta con VITE_MAPA_RF_3D=true (docs/MAPA-RF-3D.md).
+  "mapaRF3D",
 ] as const;
 
 export type DialogName = (typeof DIALOG_NAMES)[number];
