@@ -1,7 +1,7 @@
 # Plan de las Fases 11 y 12
 
 Fecha: 2026-11-10 · Rama `fase10-inicio` · Propuesta para revisión del responsable. Herramienta de diseño
-preliminar: todo resultado requiere revisión de un experto calificado / OSR antes de uso clínico o regulatorio.
+preliminar: todo resultado requiere revisión de un experto calificado / ESR antes de uso clínico o regulatorio.
 
 ## Fase 11 — Auditoría de los motores de cálculo
 
