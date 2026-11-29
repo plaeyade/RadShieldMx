@@ -4,7 +4,7 @@
  * muertas, los puntos calientes, el gateway sugerido y, opcional, la dosis acumulada en la electrónica.
  * Modelo y fuentes: docs/MAPA-RF.md.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +25,8 @@ function colorRSSI(rssi: number, sens: number): string {
   const h = 120 * t; // 0 = rojo, 120 = verde
   return `hsla(${h.toFixed(0)}, 85%, 50%, 0.55)`;
 }
+
+const dosisMax = (d: Float32Array) => d.reduce((a, b) => Math.max(a, b), 0);
 
 function Campo({ id, etiqueta, valor, onChange, paso = 1 }: { id: string; etiqueta: string; valor: number; onChange: (v: number) => void; paso?: number }) {
   return (
@@ -49,7 +51,15 @@ export default function MapaRFDialog({ open, onOpenChange }: Props) {
   const [actividad, setActividad] = useState(DOSIS_ELECTRONICA_POR_OMISION.actividad_MBq);
   const [estancia, setEstancia] = useState(DOSIS_ELECTRONICA_POR_OMISION.estancia_h);
   const [ajustes, setAjustes] = useState<Record<string, { material: string; espesor_mm: number }>>({});
-  const lienzo = useRef<HTMLCanvasElement>(null);
+  // El contenido del Dialog se monta en un portal después del primer efecto: con sólo useRef el efecto de dibujo corría
+  // con el lienzo aún en null y no volvía a correr hasta cambiar un parámetro (mapa en blanco al abrir). La ref de
+  // callback avisa con `lienzoMontado` para redibujar en cuanto el <canvas> existe.
+  const lienzo = useRef<HTMLCanvasElement | null>(null);
+  const [lienzoMontado, setLienzoMontado] = useState(0);
+  const refLienzo = useCallback((el: HTMLCanvasElement | null) => {
+    lienzo.current = el;
+    if (el) setLienzoMontado((n) => n + 1);
+  }, []);
 
   const paredes: ParedRF[] = useMemo(() => paredesRFDesdePlano(plano).map((w) => {
     const a = ajustes[w.id];
@@ -85,16 +95,25 @@ export default function MapaRFDialog({ open, onOpenChange }: Props) {
     if (!ctx) return;
     const ancho = m.nx * m.celda_px, alto = m.ny * m.celda_px;
     const k = Math.min(640 / ancho, 420 / alto);
-    cv.width = Math.ceil(ancho * k); cv.height = Math.ceil(alto * k);
+    const cssW = Math.ceil(ancho * k), cssH = Math.ceil(alto * k);
+    // Nitidez en pantallas HiDPI: búfer a devicePixelRatio y dibujo en px CSS.
+    const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    cv.style.width = `${cssW}px`; cv.style.height = `${cssH}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const X = (x: number) => (x - m.x0) * k, Y = (y: number) => (y - m.y0) * k;
-    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.clearRect(0, 0, cssW, cssH);
+    // Bordes de celda en px de dispositivo enteros y sin solape: con colores translúcidos el solape (+0.5) pintaba
+    // una rejilla oscura sobre el mapa.
+    const borde = (n: number) => Math.round(n * m.celda_px * k * dpr) / dpr;
     for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) {
       const c = j * m.nx + i;
+      const x0 = borde(i), x1 = borde(i + 1), y0 = borde(j), y1 = borde(j + 1);
       ctx.fillStyle = m.clase[c] === 0 ? 'rgba(100,116,139,0.55)' : colorRSSI(m.rssiPeor[c], m.enlace.sensibilidad_dBm);
-      ctx.fillRect(i * m.celda_px * k, j * m.celda_px * k, m.celda_px * k + 0.5, m.celda_px * k + 0.5);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
       if (m.dosis_Gy && m.dosis_Gy[c] >= UMBRAL_TID.precaucion_Gy) {
         ctx.strokeStyle = 'rgba(147,51,234,0.9)';
-        ctx.strokeRect(i * m.celda_px * k + 1, j * m.celda_px * k + 1, m.celda_px * k - 2, m.celda_px * k - 2);
+        ctx.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2);
       }
     }
     for (const w of paredes) {
@@ -111,7 +130,7 @@ export default function MapaRFDialog({ open, onOpenChange }: Props) {
     m.puntosCalientes.slice(1).forEach((p, i) => marca(p.x, p.y, '#16a34a', `#${i + 2}`));
     if (m.gateway) marca(m.gateway.x, m.gateway.y, '#2563eb', 'Gateway');
     if (m.repetidorInterior) marca(m.repetidorInterior.x, m.repetidorInterior.y, '#9333ea', 'Repetidor');
-  }, [resultado, paredes, transmisores]);
+  }, [lienzoMontado, resultado, paredes, transmisores]);
 
   const m = resultado.mapa;
   const fmt = (v: number) => v.toFixed(1);
@@ -149,14 +168,16 @@ export default function MapaRFDialog({ open, onOpenChange }: Props) {
         {resultado.error && <p className="text-xs text-amber-700" role="alert">{resultado.error}</p>}
         {m && (
           <div className="grid md:grid-cols-[auto_1fr] gap-3">
-            <canvas ref={lienzo} className="border rounded" aria-label="Mapa de RSSI estimado" />
+            <canvas ref={refLienzo} className="border rounded" aria-label="Mapa de RSSI estimado" />
             <div className="text-[11px] space-y-1.5">
               <p><span className="inline-block w-3 h-3 align-middle bg-green-500/60 mr-1" />≥ sensibilidad + 30 dB · <span className="inline-block w-3 h-3 align-middle bg-red-500/60 mx-1" />en el umbral · <span className="inline-block w-3 h-3 align-middle bg-slate-500/60 mx-1" />zona muerta</p>
+              <p className="text-slate-600"><span className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-red-600 mr-1" />paciente · <span className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-blue-600 mx-1" />gateway · <span className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-green-600 mx-1" />puntos calientes #2… · <span className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-violet-600 mx-1" />repetidor · línea gruesa: muro limitado por fuga</p>
               {m.gateway && <p data-testid="rf-gateway"><b>Gateway sugerido (fuera de la zona):</b> RSSI {fmt(m.gateway.rssi_dBm)} dBm, margen {fmt(m.gateway.margen_dB)} dB{m.gateway.margen_dB < m.enlace.margen_dB ? ' — no cumple el margen' : ''}.</p>}
               {m.repetidorInterior && <p data-testid="rf-repetidor"><b>Repetidor interior:</b> RSSI {fmt(m.repetidorInterior.rssi_dBm)} dBm{m.repetidorInterior.dosis_Gy != null ? `, dosis en su electrónica ${m.repetidorInterior.dosis_Gy.toFixed(3)} Gy en la estancia` : ''}. Sacar el dato por cable o fibra por una penetración con laberinto.</p>}
               {(!m.gateway || m.gateway.margen_dB < m.enlace.margen_dB) && !m.repetidorInterior && <p className="text-amber-700">Ninguna celda cumple el margen: revisa ventanas, puertas o baja el margen.</p>}
               <p><b>Zonas muertas:</b> {m.zonasMuertas.length} ({m.zonasMuertas.reduce((s, z) => s + z.area_m2, 0).toFixed(1)} m²).</p>
               <p><b>Puntos calientes de señal (exterior):</b> {m.puntosCalientes.map((p) => `${fmt(p.rssi_dBm)} dBm`).join(' · ')}</p>
+              {m.dosis_Gy && <p className="text-violet-700" data-testid="rf-dosis-resumen">Dosis acumulada máxima en la malla: {dosisMax(m.dosis_Gy).toFixed(2)} Gy{m.gateway?.dosis_Gy != null ? ` · en el gateway: ${m.gateway.dosis_Gy.toFixed(4)} Gy` : ''}{dosisMax(m.dosis_Gy) < UMBRAL_TID.precaucion_Gy ? ' — ninguna celda llega al umbral de precaución.' : '.'}</p>}
               {m.dosis_Gy && <p className="text-violet-700">Recuadro morado: ≥ {UMBRAL_TID.precaucion_Gy} Gy acumulados (criterio de precaución; fallas COTS documentadas desde {UMBRAL_TID.fallaCOTS_Gy} Gy).</p>}
             </div>
           </div>
@@ -178,7 +199,7 @@ export default function MapaRFDialog({ open, onOpenChange }: Props) {
                       </select>
                     </td>
                     <td>
-                      <input aria-label={`Espesor de ${w.nombre}`} type="number" className="border rounded px-1 w-20" value={capa?.espesor_mm ?? 0}
+                      <input aria-label={`Espesor de ${w.nombre}`} type="number" className="border rounded px-1 w-20" value={Math.round((capa?.espesor_mm ?? 0) * 100) / 100}
                         onChange={(e) => setAjustes((a) => ({ ...a, [w.id]: { material: capa?.material ?? 'concreto', espesor_mm: Number(e.target.value) || 0 } }))} />
                     </td>
                     <td className={w.origenEspesor === 'supuesto' ? 'text-amber-700' : ''}>{w.origenEspesor}{w.barrera.capas.length > 1 ? ` (${w.barrera.capas.length} capas)` : ''}</td>
