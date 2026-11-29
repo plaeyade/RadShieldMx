@@ -641,9 +641,13 @@ export default function CanvasArea({
     window.localStorage.setItem(F375_CANVAS_CHROME_MODE_KEY, canvasChromeMode);
   }, [canvasChromeMode]);
 
-  useEffect(() => {
+  // Al cambiar la selección se cierra la edición del inspector (ajuste de estado durante el render, patrón de React,
+  // en lugar de un efecto que provocaba un render extra).
+  const [seleccionPrevia, setSeleccionPrevia] = useState(canvasState.selectedId);
+  if (seleccionPrevia !== canvasState.selectedId) {
+    setSeleccionPrevia(canvasState.selectedId);
     setInspectorEditOpen(false);
-  }, [canvasState.selectedId]);
+  }
 
   useEffect(() => {
     if (!contextMenu) return;

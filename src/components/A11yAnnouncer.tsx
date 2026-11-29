@@ -13,6 +13,7 @@ interface Announcement {
 let globalAnnounce: ((a: Announcement) => void) | null = null;
 
 /** Funcion global para anunciar desde cualquier parte de la app */
+// eslint-disable-next-line react-refresh/only-export-components -- función global que comparte el estado del componente; sólo afecta Fast Refresh en desarrollo, no al build
 export function announce(message: string, priority: 'polite' | 'assertive' = 'polite') {
   globalAnnounce?.({ message, priority });
 }

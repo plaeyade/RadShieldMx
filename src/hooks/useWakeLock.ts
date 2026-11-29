@@ -9,12 +9,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 export function useWakeLock() {
   const [isLocked, setIsLocked] = useState(false);
-  const [supported, setSupported] = useState(false);
+  // Se conoce al montar: no hace falta un efecto para fijarlo.
+  const [supported] = useState(() => typeof navigator !== "undefined" && "wakeLock" in navigator);
   const wakeLockRef = useRef<any>(null);
-
-  useEffect(() => {
-    setSupported("wakeLock" in navigator);
-  }, []);
 
   const request = useCallback(async () => {
     if (!("wakeLock" in navigator)) return false;

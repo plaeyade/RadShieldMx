@@ -13,6 +13,7 @@ export function CameraRig({ scene, walkthrough }: { scene: MedicalScene; walkthr
     const [cx, , cz] = scene.bounds.center;
     const span = Math.max(scene.bounds.width, scene.bounds.depth, 7);
     camera.position.set(cx + span * 0.72, span * 0.58, cz + span * 0.86);
+    // eslint-disable-next-line react-hooks/immutability -- react-three-fiber: la cámara de useThree se mueve de forma imperativa (patrón documentado de R3F)
     camera.near = 0.05;
     camera.far = Math.max(120, span * 12);
     camera.lookAt(cx, 1.1, cz);
@@ -77,6 +78,7 @@ export function WalkthroughRig({
     };
   }, [camera, enabled, scene]);
 
+  // eslint-disable-next-line react-hooks/immutability -- react-three-fiber: la cámara de useThree se mueve de forma imperativa (patrón documentado de R3F)
   useFrame((_, delta) => {
     if (!enabled) return;
     const speedModifier = keys.current.has('shift') ? 1.9 : keys.current.has('control') ? 0.42 : 1;
@@ -104,6 +106,7 @@ export function WalkthroughRig({
     nextPosition.x = THREE.MathUtils.clamp(nextPosition.x, minX, maxX);
     nextPosition.z = THREE.MathUtils.clamp(nextPosition.z, minZ, maxZ);
     if (!collisionEnabled || !isWalkthroughBlocked(scene, nextPosition.x, nextPosition.z)) {
+      // eslint-disable-next-line react-hooks/immutability -- react-three-fiber: la cámara de useThree se mueve de forma imperativa (patrón documentado de R3F)
       camera.position.x = nextPosition.x;
       camera.position.z = nextPosition.z;
     }

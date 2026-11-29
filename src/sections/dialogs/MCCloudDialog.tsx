@@ -1,5 +1,5 @@
 // Fase 8: Simulacion Monte Carlo en la nube — Batch 8: dual-output CSV/ROOT/BOTH
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import '@/components/ui/input';
@@ -51,7 +51,6 @@ function runMockSimulation(jobId: number, particles: number, format: string, onP
 
 export default function MCCloudDialog({ open, onOpenChange, projectId, format, particles, jobName }: Props) {
   const { user } = useAuth();
-  const [jobs, setJobs] = useState<any[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [activeJobId, setActiveJobId] = useState<number | null>(null);
@@ -65,11 +64,8 @@ export default function MCCloudDialog({ open, onOpenChange, projectId, format, p
   const updateStatus = (trpc as any).simulation?.updateStatus?.useMutation?.();
   const utils = trpc.useUtils();
 
-  useEffect(() => {
-    if (jobsQuery.data) {
-      setJobs(jobsQuery.data);
-    }
-  }, [jobsQuery.data]);
+  // Los trabajos salen directo de la consulta (antes se copiaban a un estado en un efecto).
+  const jobs: any[] = jobsQuery?.data ?? [];
 
   const generateReport = (jobId: number, particles: number, format: string, result: any) => {
     const isRoot = format === 'root' || format === 'both';

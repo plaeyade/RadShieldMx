@@ -1,5 +1,5 @@
 import { rutaPublica } from '@/lib/rutaPublica';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Shield, Play, FolderOpen, Upload, BookOpen, X, Activity, Radio, Atom, Zap, Calculator, FileText,
   Stethoscope, Box,
@@ -35,10 +35,10 @@ interface Props {
 
 export default function WelcomeScreen({ onNewProject, onImportDXF, onImportFloorPlan, onLoadTemplate, onManual, onDismiss }: Props) {
   const { t } = useI18n();
-  const [visible, setVisible] = useState(true);
+  // Oculta el mosaico si ya se descartó antes (se lee una vez al montar).
+  const [visible, setVisible] = useState(() => { try { return !localStorage.getItem('radshield_mosaic'); } catch { return true; } });
   const [activePill, setActivePill] = useState('ct');
 
-  useEffect(() => { try { if (localStorage.getItem('radshield_mosaic')) setVisible(false); } catch { /* almacenamiento no disponible */ } }, []);
   if (!visible) return null;
   const dismiss = () => { setVisible(false); try { localStorage.setItem('radshield_mosaic', '1'); } catch { /* almacenamiento no disponible */ } onDismiss(); };
 

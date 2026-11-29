@@ -36,6 +36,8 @@ interface Certificacion {
 const CERTIFICATIONS: Certificacion[] = [];
 
 export default function ComplianceCertificationDialog({ open, onOpenChange }: Props) {
+  // Fecha de referencia fija durante la vida del diálogo (Date.now en el render no es puro).
+  const [ahora] = useState(() => Date.now());
   const [activeTab, setActiveTab] = useState('checklist');
   const [selectedChecklist, setSelectedChecklist] = useState(COMPLIANCE_CHECKLISTS[0].id);
   const [itemStates, setItemStates] = useState<Record<string, CheckItemState>>(() => {
@@ -160,7 +162,7 @@ export default function ComplianceCertificationDialog({ open, onOpenChange }: Pr
                   </p>
                 )}
                 {CERTIFICATIONS.map(cert => {
-                  const isExpiringSoon = new Date(cert.nextRenewal) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+                  const isExpiringSoon = new Date(cert.nextRenewal) < new Date(ahora + 90 * 24 * 60 * 60 * 1000);
                   return (
                     <Card key={cert.id} className={`border-l-4 ${cert.status === 'under_review' ? 'border-l-amber-500' : isExpiringSoon ? 'border-l-red-500' : 'border-l-emerald-500'}`}>
                       <CardHeader className="pb-2">
@@ -227,7 +229,7 @@ export default function ComplianceCertificationDialog({ open, onOpenChange }: Pr
                 <Card className="bg-amber-50 border-amber-200">
                   <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-amber-600" />Próximas renovaciones</CardTitle></CardHeader>
                   <CardContent className="space-y-1 text-xs">
-                    {CERTIFICATIONS.filter(c => new Date(c.nextRenewal) < new Date(Date.now() + 180 * 24 * 60 * 60 * 1000)).map(cert => (
+                    {CERTIFICATIONS.filter(c => new Date(c.nextRenewal) < new Date(ahora + 180 * 24 * 60 * 60 * 1000)).map(cert => (
                       <div key={cert.id} className="flex items-center gap-2">
                         <Clock className="w-3 h-3 text-amber-600" />
                         <span className="font-medium">{cert.name}</span>

@@ -59,4 +59,5 @@ function Button({
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- variantes de shadcn/ui exportadas junto al componente; sólo afecta Fast Refresh en desarrollo, no al build
 export { Button, buttonVariants }

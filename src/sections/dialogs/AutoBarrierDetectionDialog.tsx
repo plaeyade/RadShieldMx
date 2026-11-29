@@ -5,7 +5,7 @@
  * ═══════════════════════════════════════════════════════════
  */
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { usePlanAnalyzer } from "@/hooks/usePlanAnalyzer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -60,8 +60,9 @@ export default function AutoBarrierDetectionDialog({ open, onOpenChange }: Props
     img.src = previewUrl;
   }, [previewUrl, analysis, showOverlay, drawOverlay]);
 
-  // Re-render when overlay toggle changes
-  useState(() => renderPreview());
+  // Redibujar la vista previa cuando cambian la imagen, el análisis o el interruptor de la superposición. Antes era
+  // `useState(() => renderPreview())`, que sólo corría una vez al montar (sin imagen) y leía la ref durante el render.
+  useEffect(() => { renderPreview(); }, [renderPreview]);
 
   const roomCount = analysis?.rooms.length || 0;
   const wallCount = barriers.filter(b => b.type === "wall").length;

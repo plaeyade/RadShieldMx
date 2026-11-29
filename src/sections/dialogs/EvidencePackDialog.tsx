@@ -102,6 +102,8 @@ export default function EvidencePackDialog({
 
   useEffect(() => {
     if (!open) return;
+    // Al abrir el diálogo se rehacen las fuentes automáticas del paquete con el plano actual (sincronización con la apertura).
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- actualización funcional única al abrir; no hay bucle
     setPack((current) => {
       const manualSources = current.sources.filter((source) => !source.id.startsWith('ev-f75-'));
       const f117Source = createEvidenceSource({
