@@ -72,28 +72,82 @@ producción, así que staging va en otro hosting.
 
 ### Opción A (recomendada en el plan): Cloudflare Pages, `radshieldmx-staging.pages.dev`
 
-Cloudflare construye el sitio con su propia integración de Git, sin usar minutos de GitHub Actions.
+Cloudflare construye el sitio con su propia integración de Git, sin usar minutos de GitHub Actions. Guía corregida el
+28-11-2026, después del primer intento fallido («falló el deploy, no me dejó agregar rama ni main»). El diagnóstico
+está en §5.1.
 
-1. Entrar a <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → pestaña **Pages** →
-   **Connect to Git**.
-2. Autorizar la app de Cloudflare en GitHub **sólo** para `plaeyade/RadShieldMx` (repositorio público).
-3. Nombre del proyecto: `radshieldmx-staging`. **Production branch:** `main`.
-4. Build settings:
-   - Framework preset: `None` (o `Vite`).
-   - **Build command:** `npm run build:staging`
-   - **Build output directory:** `dist`
-   - Root directory: vacío.
-5. **Environment variables** (Production): `NODE_VERSION` = `20`. **No** definir `VITE_BASE_PATH`: staging se sirve
-   en la raíz y la base `./` funciona. No poner ninguna `VITE_*` en el panel: las banderas viven en `.env.staging`
-   y la prueba las revisa.
-6. **Save and Deploy**. Al terminar, abrir `https://radshieldmx-staging.pages.dev` y recorrer el checklist del §4.
-7. Recomendado: **Settings → Builds → Branch control**: desactivar las vistas previas automáticas
-   («None»). Así no se publica cada rama, sólo `main`.
-8. Opcional: restringir el acceso con **Cloudflare Zero Trust → Access → Applications** (correo del propietario).
-9. Si el build falla por memoria, agregar la variable `NODE_OPTIONS` = `--max-old-space-size=4096`.
+#### Valores exactos
 
-Mientras este PR no esté fusionado, el paso 3 puede usar la rama `staging-babylon-20261127` como production branch.
-Después de fusionarlo hay que regresarla a `main`.
+| Campo del panel | Valor |
+|---|---|
+| Tipo de proyecto | **Pages** (no Worker) conectado a Git, no «Upload assets» |
+| Repositorio | `plaeyade/RadShieldMx` |
+| Project name | `radshieldmx-staging` |
+| **Production branch** | **`main`** (la rama `staging-babylon-20261127` se fusionó en #83 y **ya no existe**) |
+| Framework preset | `None` |
+| **Build command** | `npm run build:staging` |
+| **Build output directory** | `dist` |
+| Root directory | vacío |
+| Variable `NODE_VERSION` | `20.20.2` (la misma del CI, verificada en el build de `main` del 28-11-2026). Alternativa: `22.23.4`, la que trae por omisión la imagen v3 de Cloudflare, verificada en local con `npm ci && npm run build:staging` |
+| Variable `VITE_BASE_PATH` | **no definirla**. Staging se sirve en la raíz y la base `./` funciona. Con `/RadShieldMx/` la página queda en blanco porque los `assets/` dan 404 |
+| Otras `VITE_*` | ninguna. Las banderas viven en `.env.staging` y la prueba `stagingBanderas.test.ts` las revisa |
+| Build system version | v3 (la de omisión en proyectos nuevos) |
+
+#### Pasos
+
+1. Entra a <https://dash.cloudflare.com> → **Workers & Pages** → **Create application**. En el panel nuevo, Workers &
+   Pages queda dentro del grupo «Compute» del menú lateral.
+2. **Ojo: la primera pantalla es la de Workers.** No uses «Import a repository» ni «Start with Hello World» de esa
+   pantalla, porque crean un *Worker* con `npx wrangler deploy` y sin campo de rama de producción. Busca la pestaña
+   **Pages** o, según la versión del panel, un enlace al pie del tipo «Looking to deploy Pages? **Get started**».
+   Ahí elige **Import an existing Git
+   repository** (en paneles anteriores se llama **Connect to Git**).
+   - No elijas **Upload assets / Drag and drop**: eso crea un proyecto de *Direct Upload*, que **no se puede conectar
+     a Git después** ni deja elegir rama.
+3. **GitHub** → **Add account** (o el usuario `plaeyade`) → **Install & Authorize**. En la pantalla de GitHub elige
+   **Only select repositories** → `plaeyade/RadShieldMx` → **Install**.
+   - Si la app ya estaba instalada sin este repositorio, la lista sale vacía y no se puede elegir rama. Para
+     corregirlo: GitHub → foto de perfil → **Settings** → **Applications** → **Installed GitHub Apps** →
+     **Cloudflare Workers and Pages** → **Configure** → **Repository access** → agrega `RadShieldMx` → **Save**.
+     Regresa a Cloudflare y recarga la lista.
+4. Selecciona `RadShieldMx` → **Begin setup**. Llena la tabla de arriba: nombre, **Production branch = `main`**,
+   preset `None`, build command, output `dist`. En **Environment variables (advanced)** agrega `NODE_VERSION`.
+5. **Save and Deploy**. El build tarda de 2 a 4 min (1 min 43 s en local). Al terminar, abre
+   `https://radshieldmx-staging.pages.dev` y recorre el checklist del §4.
+6. Recomendado: **Settings → Build → Branch control** → **Preview branch: None**. Así sólo se publica `main`.
+7. Opcional: restringe el acceso con **Zero Trust → Access → Applications** (correo del propietario).
+
+#### 5.1 Por qué falló el primer intento (diagnóstico del 28-11-2026)
+
+Desde aquí no se ve la cuenta de Cloudflare. El diagnóstico sale del repositorio y de la API de GitHub:
+
+| Causa probable | Indicio | Corrección |
+|---|---|---|
+| **(a) Se creó un Worker, no un proyecto Pages** | El panel nuevo abre «Create application» en Workers. Un Worker importado de Git no tiene campo «Production branch» y despliega con `npx wrangler deploy`. Sin `wrangler.toml` ese despliegue falla en un sitio Vite | Paso 2. Si ya existe un Worker `radshieldmx-staging`, bórralo (**Settings → Delete**) o usa otro nombre. Si no, el nombre puede aparecer ocupado |
+| **(a′) Se creó por «Upload assets»** | Un proyecto Direct Upload no muestra ramas | Crea otro proyecto con Git (paso 2). Un proyecto Direct Upload no se puede convertir |
+| **(b) La app de GitHub no ve el repositorio** | Ningún commit reciente de `main` (`6ad5c31`, `03b7845`, `fff33f7`) tiene un *check* o *status* de Cloudflare: sólo los de GitHub Actions. Cloudflare nunca construyó este repositorio por Git | Paso 3 (Repository access) |
+| **(c) Se buscó la rama `staging-babylon-20261127`** | Esa rama se fusionó en #83 (28-11-2026 22:31 UTC) y se borró: el desplegable ya no la muestra | Production branch = `main`. `main` ya trae `.env.staging` y `build:staging` |
+| **(d) Error de build** | No es probable. `npm ci && npm run build:staging` funciona con Node 22.23.4 (local, 28-11-2026) y Node 20.20.2 (CI). Detalle abajo | Valores de la tabla |
+
+Detalle de (d), verificado el 28-11-2026 sobre `6ad5c31`:
+
+- **Instalación.** `npm ci` instala sin errores (lockfile v3, sin `engines` en la raíz, `.npmrc` sólo con el
+  registro público). Con Node 20 aparece **un aviso** `EBADENGINE` de `camera-controls@3.1.2`, que pide Node ≥ 22. Es
+  sólo un aviso: npm no lo trata como error sin `engine-strict`, y el CI construye así.
+- **Versión de Node.** Vite 7 pide Node `^20.19.0 || >=22.12.0`. Por eso `NODE_VERSION` va con la versión completa
+  (`20.20.2`) y no con un `20` suelto. Además, la imagen v3 **no lee** `engines` de `package.json`: la versión sale
+  sólo de `NODE_VERSION`, `.nvmrc` o `.node-version`.
+- **Build.** `npm run build:staging` termina en 1 min 43 s. `dist/` pesa 32 MB y tiene 395 archivos. Ningún archivo
+  pasa de 20 MB. Los límites de Pages son 20 000 archivos, 25 MiB por archivo y 20 min de build. `dist/index.html`
+  lleva `noindex, nofollow` y `dist/assets/` trae `vendor-babylon-*.js`.
+- **Memoria.** En local bastó `--max-old-space-size=4096`, y el CI usa 6144. Si el log dice `JavaScript heap out of
+  memory`, agrega la variable `NODE_OPTIONS` = `--max-old-space-size=4096`.
+- **`public/_redirects`** (`/* /index.html 200`). Cloudflare puede avisar «Infinite loop detected in this rule» e
+  ignorar la regla. Es inofensivo: la app usa `HashRouter` y Pages ya hace el *fallback* de SPA sin `404.html`.
+  `public/_headers` es compatible tal cual.
+
+Si vuelve a fallar: **Deployments → (el intento) → View details** → copia la **primera** línea roja del log de build y
+compártela en el issue o en el PR.
 
 ### Opción B: Vercel
 
