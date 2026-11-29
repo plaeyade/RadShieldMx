@@ -53,7 +53,7 @@ export const PASOS_GUIA: readonly PasoGuia[] = [
   },
   {
     id: 'reporte', titulo: 'Exportar el reporte',
-    explicacion: 'Genera la memoria analítica en PDF o la tabla CSV. Es un resultado preliminar: requiere revisión y firma de un experto calificado (OSR) antes de uso regulatorio.',
+    explicacion: 'Genera la memoria analítica en PDF o la tabla CSV. Es un resultado preliminar: requiere revisión y firma de un experto calificado (ESR) antes de uso regulatorio.',
     comoHacerlo: 'Pulsa «Exportar PDF» o «Exportar CSV».',
   },
 ];

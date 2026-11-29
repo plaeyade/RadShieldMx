@@ -1,7 +1,7 @@
 # Plan de motores de cálculo — campo de dosis unificado
 
 Estado: Fases 1 (PR #26), 2 (PR #27), 3 (PR #28) y 4 (PR #29) fusionadas; Fase 5 en revisión (rama `fase5`). Herramienta de diseño preliminar; todo resultado
-requiere revisión de un experto calificado / OSR antes de uso clínico o regulatorio.
+requiere revisión de un experto calificado / ESR antes de uso clínico o regulatorio.
 
 ## Diagnóstico de partida
 
