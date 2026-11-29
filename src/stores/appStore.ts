@@ -91,6 +91,8 @@ const DIALOG_NAMES = [
   "doseSweep",
   "keyboardShortcuts",
   "evidencePack",
+  // Mapa RF (Bluetooth LE) para telemetría del paciente; sólo se monta con VITE_MAPA_RF=true (docs/MAPA-RF.md).
+  "mapaRF",
 ] as const;
 
 export type DialogName = (typeof DIALOG_NAMES)[number];
