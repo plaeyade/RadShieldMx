@@ -119,6 +119,8 @@ export function useBunkerReal() {
   const [modelo, setModelo] = useState<ModeloCuartoCargado | null>(null);
   const [ajuste, setAjuste] = useState<AjusteModelo>(AJUSTE_POR_OMISION);
   const [mensaje, setMensaje] = useState('');
+  // Modelos genéricos procedurales (cama, mobiliario, equipos, gammacámara) en el modo «Real»: encendidos por omisión.
+  const [procedurales, setProcedurales] = useState(true);
   const importar = async (f: File) => {
     const formato = detectarFormato(f.name);
     if (!formato) { setMensaje(`Formato no reconocido: ${f.name} (usa .glb, .gltf, .ifc, .step o .stp)`); return; }
@@ -131,7 +133,7 @@ export function useBunkerReal() {
       setMensaje(`${f.name}: ${mallas.length} mallas`);
     } catch (e) { setMensaje((e as Error).message); }
   };
-  return { modo, setModo, modelo, setModelo, ajuste, setAjuste, mensaje, importar };
+  return { modo, setModo, modelo, setModelo, ajuste, setAjuste, mensaje, importar, procedurales, setProcedurales };
 }
 export type EstadoBunker = ReturnType<typeof useBunkerReal>;
 

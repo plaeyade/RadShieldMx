@@ -15,6 +15,7 @@ import { barrerasCuartoI131, ESCALA_CUARTO_I131_M_PX, NOMBRE_CUARTO_I131, PACIEN
 import { COLOR_SEMAFORO, corteTID, imagenCorteTID } from '@/lib/rf/electronicaTID';
 import { buildMedicalScene } from '@/lib/medical3D/sceneBuilder';
 import { colocacionModeloGlb } from '@/lib/medical3D/modelosEquipoGlb';
+import { mobiliarioCuarto, PATRON_GAMMACAMARA, type ModeloColocado } from '@/lib/modelos3d/procedurales';
 import { LeyendaTID, PanelBunkerReal, PanelElectronicaTID } from './mapaRF3D/ElectronicaTID';
 import { pacienteDelPlano, useBunkerReal, useElectronicaTID, useTemaOscuro } from './mapaRF3D/usoElectronicaTID';
 import { MATERIALES_RF } from '@/lib/rf/materialesRF';
@@ -211,6 +212,18 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       .filter((x): x is { q: typeof x.q; c: NonNullable<typeof x.c> } => !!x.c)
       .map(({ q, c }) => ({ id: q.id, url: c.url, posicion: [c.posicion[0], c.posicion[1], -c.posicion[2]] as [number, number, number], rotacionY: c.rotacionY, etiqueta: c.modelo.equipo }));
   }, [bunker.modo, plano]);
+  // Modo «Real»: mobiliario genérico alrededor del paciente (y el baño y el pasillo en el cuarto de ejemplo) y, en el
+  // búnker, la gammacámara genérica para cada SPECT del plano (no hay GLB con licencia compatible).
+  const mobiliario: ModeloColocado[] = useMemo(() => {
+    if (!ELECTRONICA_TID_3D || bunker.modo !== 'real' || !bunker.procedurales) return [];
+    const m = tid.paciente ? mobiliarioCuarto({ x_m: tid.paciente.x * esc, y_m: tid.paciente.y * esc }, geom === 'ejemplo') : [];
+    if (plano.sources.length) {
+      buildMedicalScene(plano).equipment
+        .filter((q) => PATRON_GAMMACAMARA.test(q.name) && !colocacionModeloGlb(q))
+        .forEach((q) => m.push({ id: `spect-${q.id}`, tipo: 'gammacamara_spect', x_m: q.position[0], y_m: q.position[2], z_m: 0, rotY: q.rotationY, etiqueta: q.name }));
+    }
+    return m;
+  }, [bunker.modo, bunker.procedurales, tid.paciente, esc, geom, plano]);
 
   // ── Lienzo 2D (corte) ──
   const lienzo = useRef<HTMLCanvasElement | null>(null);
@@ -311,10 +324,12 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
         paciente: tid.paciente ? { x_m: tid.paciente.x * esc, y_m: tid.paciente.y * esc, z_m: tid.p.zPaciente_m, etiqueta: `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq` } : undefined,
         equipos: tid.equiposEscena,
         glbEquipos,
+        procedurales: bunker.procedurales,
+        mobiliario,
         modeloCuarto: bunker.modelo ? { clave: `${bunker.modelo.clave}|${JSON.stringify(bunker.ajuste)}`, formato: bunker.modelo.formato, archivo: bunker.modelo.archivo, mallas: bunker.modelo.mallas, ajuste: bunker.ajuste } : null,
       } : {}),
     };
-  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, tid.paciente, tid.p, tid.equiposEscena, glbEquipos]);
+  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, bunker.procedurales, mobiliario, tid.paciente, tid.p, tid.equiposEscena, glbEquipos]);
 
   useEffect(() => {
     if (!VISOR_3D_BABYLON || !lienzo3D.current || !datosEscena) return;
@@ -466,7 +481,7 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
                   ))}
                 </div>
               )}
-              {ELECTRONICA_TID_3D && <PanelBunkerReal b={bunker} estadoEscena={estadoReal} nGlb={glbEquipos.length} />}
+              {ELECTRONICA_TID_3D && <PanelBunkerReal b={bunker} estadoEscena={estadoReal} nGlb={glbEquipos.length} nProcedurales={mobiliario.length + (bunker.modo === 'real' ? tid.equiposEscena.length : 0)} />}
               {VISOR_3D_BABYLON
                 ? <canvas ref={refLienzo3D} className="border rounded w-full h-[360px] touch-none" aria-label="Volumen 3D del nivel de señal" data-testid="rf3d-lienzo-3d" />
                 : <p className="text-[11px] text-slate-500">La vista 3D usa Babylon (VITE_VISOR_3D_BABYLON); está apagada en este build.</p>}

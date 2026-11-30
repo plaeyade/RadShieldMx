@@ -24,6 +24,11 @@ describe('MapaRF3DDialog con ELECTRONICA_TID_3D', () => {
     expect(screen.getByTestId('bunker-modo')).toBeTruthy();
     fireEvent.click(screen.getByTestId('bunker-real'));
     expect(screen.getByTestId('bunker-estado').textContent).toMatch(/IFC: falta VITE_WEB_IFC_URL/);
+    // Modelos genéricos procedurales (cama, mobiliario, baño, equipos): encendidos por omisión en «Real».
+    expect((screen.getByTestId('bunker-procedurales') as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByTestId('bunker-estado').textContent).toMatch(/1\d modelos genéricos/);
+    fireEvent.click(screen.getByTestId('bunker-procedurales'));
+    expect(screen.getByTestId('bunker-estado').textContent).toMatch(/sin modelos genéricos/);
     expect(JSON.stringify(useCanvasStore.getState().floorPlan)).toBe(antes);
   });
 

@@ -70,6 +70,9 @@ Notas sobre los formatos:
 
 ## 2. Escaneo del cuarto (LiDAR / fotogrametría)
 
+La metodología completa (equipos, apps, protocolo, superficies difíciles, postproceso y privacidad) está en
+[METODOLOGIA-LIDAR.md](METODOLOGIA-LIDAR.md). Resumen:
+
 1. **Captura.** Polycam o Scaniverse en un iPhone/iPad Pro con LiDAR, en modo LiDAR o «Space». Hay que recorrer el
    cuarto a 1–1.5 m de los muros y a dos alturas. Con fotogrametría (sin LiDAR) la escala no es fiable: hay que medir
    una distancia de referencia.
@@ -103,6 +106,11 @@ este repositorio público no los copia: la app los pide a `VITE_EQUIPO_GLB_BASE`
 en staging. Ver [MODELOS_EQUIPO_GLB.md](MODELOS_EQUIPO_GLB.md).
 
 ## 4. Modelos que faltan (hoy son primitivas etiquetadas)
+
+> **Actualización 29-11-2026:** todos los elementos de esta tabla ya tienen un **modelo genérico procedural** propio
+> (sin licencia de terceros) en el modo «Real», más sanitario, lavabo, mesa, silla y mampara plomada. Ver
+> [MODELOS-3D-LIBRES.md](MODELOS-3D-LIBRES.md) y el manifiesto `src/data/modelos3d/manifiesto.json`. La tabla se conserva
+> como registro de la decisión.
 
 No hay modelo 3D con licencia compatible con un repositorio público para ninguno de estos:
 
