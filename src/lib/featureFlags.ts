@@ -136,6 +136,15 @@ export const MAPA_RF_3D: boolean = import.meta.env.VITE_MAPA_RF_3D === 'true';
 export const ELECTRONICA_TID_3D: boolean = import.meta.env.VITE_ELECTRONICA_TID_3D === 'true';
 
 /**
+ * Efectos de la radiación en la electrónica para TODOS los tipos de sala (docs/ELECTRONICA-SALAS.md): LINAC (fotones,
+ * fotoneutrones > 10 MV, activación), ciclotrón, Gamma Knife, SPECT, PET/CT, inyección, radiofarmacia, CT, arco en C,
+ * HDR, rayos X y mastografía; TID, fluencia de neutrones (NIEL, SEU), semáforo combinado dosis + señal RF, calibración
+ * con la cámara de ionización, TG-203 e importación de la carga desde CURIE (agregados k ≥ 5). Vive dentro del panel de
+ * `ELECTRONICA_TID_3D` (también debe estar encendida). `false` por omisión: el panel del I-131 queda exactamente igual.
+ */
+export const ELECTRONICA_SALAS: boolean = import.meta.env.VITE_ELECTRONICA_SALAS === 'true';
+
+/**
  * Fuga de RF por juntas y puertas del cuarto plomado con onda completa (docs/RF-ONDA-COMPLETA-JUNTAS.md): tabla FDTD 2D
  * precalculada (herramientas/rf_onda_completa) de rendijas, traslapes y pasacables que el Mapa RF 3D suma como fuentes
  * locales, y pérdida equivalente por muro frente al tope de fuga supuesto. Requiere `MAPA_RF_3D`. `false` por omisión:

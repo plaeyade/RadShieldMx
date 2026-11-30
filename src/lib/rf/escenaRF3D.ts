@@ -10,6 +10,7 @@
  * glTF que la vista 3D del búnker, `babylonModulos`) y la geometría importada del cuarto (glTF/GLB, IFC o STEP).
  */
 import { Engine } from '@babylonjs/core/Engines/engine';
+import type { FormaEquipoSala } from './efectosSalas';
 import { Scene } from '@babylonjs/core/scene';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -33,7 +34,7 @@ import type { MallaImportada, AjusteModelo, FormatoBunker } from '@/lib/medical3
 export interface EquipoEscena {
   id: string;
   nombre: string;
-  forma: 'monitor' | 'camara' | 'bomba' | 'pulsera' | 'gateway' | 'router' | 'oximetro' | 'tv';
+  forma: FormaEquipoSala;
   x_m: number; y_m: number; z_m: number;
   tam_m: [number, number, number];
   /** Color del semáforo de dosis. */

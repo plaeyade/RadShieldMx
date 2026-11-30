@@ -183,12 +183,25 @@ def main(argv=None):
     ap.add_argument('--aristas-libres', action='store_true',
                     help='también en aristas libres (borde superior de cada muro, que en el cuarto real toca la losa: '
                          'sólo para mamparas o muros que no llegan al plafón)')
+    ap.add_argument('--exportar-escena', metavar='CARPETA',
+                    help='además, guarda la malla geométrica de la escena (escena.xml de Mitsuba + un PLY por muro y '
+                         'losa, con sus radio-materiales) en CARPETA/<servicio>/, para abrirla en Blender o MeshLab')
+    ap.add_argument('--solo-exportar', action='store_true', help='sólo exporta la escena (no necesita Sionna ni GPU)')
     args = ap.parse_args(argv)
     with open(args.escena, encoding='utf-8') as fh:
         esc = json.load(fh)
+    sel = set(args.servicios.split(',')) if args.servicios else None
+    if args.exportar_escena:
+        for em in esc['emisores']:
+            if sel and em['servicio'] not in sel:
+                continue
+            carpeta = os.path.join(args.exportar_escena, em['servicio'])
+            os.makedirs(carpeta, exist_ok=True)
+            print(f'Escena {em["servicio"]} ({em["f_MHz"]:.0f} MHz): {escribir_escena(esc, em["f_MHz"] / 1000, carpeta)}')
+    if args.solo_exportar:
+        return 0
     import mitsuba as mi
     import sionna.rt
-    sel = set(args.servicios.split(',')) if args.servicios else None
     t0 = time.perf_counter()
     with open(args.salida, 'w', encoding='utf-8', newline='\n') as out:
         out.write(f'# Sionna RT {getattr(sionna.rt, "__version__", "?")} ({mi.variant()}), escena «{esc.get("nombre", "")}», '

@@ -10,7 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Layers3 } from 'lucide-react';
 import { useCanvasStore } from '@/stores/canvasStore';
-import { ELECTRONICA_TID_3D, RF_JUNTAS_FDTD, RF_SIONNA_MEDICIONES, VISOR_3D_BABYLON } from '@/lib/featureFlags';
+import { ELECTRONICA_SALAS, ELECTRONICA_TID_3D, RF_JUNTAS_FDTD, RF_SIONNA_MEDICIONES, VISOR_3D_BABYLON } from '@/lib/featureFlags';
+import { ESCALA_EJEMPLO_SALA_M_PX, ejemploSala, type TipoSala } from '@/lib/rf/efectosSalas';
+import { PanelEfectosSala, SelectorSala } from './mapaRF3D/EfectosSala';
+import { referenciaSalaEnPlano, useEfectosSala } from './mapaRF3D/usoEfectosSala';
 import { barrerasCuartoI131, ESCALA_CUARTO_I131_M_PX, NOMBRE_CUARTO_I131, PACIENTE_CUARTO_I131 } from '@/lib/rf/ejemploCuartoI131';
 import { COLOR_SEMAFORO, corteTID, imagenCorteTID } from '@/lib/rf/electronicaTID';
 import { buildMedicalScene } from '@/lib/medical3D/sceneBuilder';
@@ -92,9 +95,15 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
   const planoProyecto = useCanvasStore((s) => s.floorPlan);
   // VITE_ELECTRONICA_TID_3D: geometría del plano o el cuarto plomado de I-131 de ejemplo (sólo en el diálogo).
   const [geom, setGeom] = useState<'plano' | 'ejemplo'>(ELECTRONICA_TID_3D ? 'ejemplo' : 'plano');
+  // VITE_ELECTRONICA_SALAS: tipo de sala (el I-131 conserva su modelo y su panel; las demás usan efectosSalas.ts).
+  const [sala, setSala] = useState<TipoSala>('i131');
+  const salaActiva = ELECTRONICA_TID_3D && ELECTRONICA_SALAS && sala !== 'i131';
+  const ejemplo = useMemo(() => (ELECTRONICA_TID_3D && ELECTRONICA_SALAS && sala !== 'i131' ? ejemploSala(sala) : null), [sala]);
   const plano = useMemo(() => (ELECTRONICA_TID_3D && geom === 'ejemplo'
-    ? { ...planoProyecto, name: NOMBRE_CUARTO_I131, scale_m_per_pixel: ESCALA_CUARTO_I131_M_PX, barriers: barrerasCuartoI131(), sources: [] }
-    : planoProyecto), [planoProyecto, geom]);
+    ? (ejemplo
+      ? { ...planoProyecto, name: ejemplo.nombre, scale_m_per_pixel: ESCALA_EJEMPLO_SALA_M_PX, barriers: ejemplo.barreras, sources: ejemplo.sources }
+      : { ...planoProyecto, name: NOMBRE_CUARTO_I131, scale_m_per_pixel: ESCALA_CUARTO_I131_M_PX, barriers: barrerasCuartoI131(), sources: [] })
+    : planoProyecto), [planoProyecto, geom, ejemplo]);
   const esc = plano.scale_m_per_pixel;
   const [activos, setActivos] = useState<string[]>(ELECTRONICA_TID_3D
     ? ['lte700', 'nr3500', 'wifi24', 'wifi5', 'ble', 'wmts608', 'tvuhf']
@@ -196,12 +205,23 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
     return e ? { x: e.x, y: e.y, z_m: e.z_m } : null;
   }, [emisorInterior]);
   const pacientePorOmision = useMemo(() => (geom === 'ejemplo' && ELECTRONICA_TID_3D ? { ...PACIENTE_CUARTO_I131 } : pacienteDelPlano(plano.sources, huella)), [geom, plano.sources, huella]);
-  const tid = useElectronicaTID({ paredes, barrerasPlano: plano.barriers, esc, campo: ELECTRONICA_TID_3D ? campo : null, campos, emisorDe, pacientePorOmision });
-  const verTID = ELECTRONICA_TID_3D && capa3D !== 'rf' && !!tid.campoTID;
+  const tid = useElectronicaTID({ paredes, barrerasPlano: plano.barriers, esc, campo: ELECTRONICA_TID_3D && !salaActiva ? campo : null, campos, emisorDe, pacientePorOmision });
+  const referenciaSala = useMemo(() => (ejemplo && geom === 'ejemplo' ? ejemplo.referencia : referenciaSalaEnPlano(sala, plano.sources) ?? pacienteDelPlano(plano.sources, huella)), [ejemplo, geom, sala, plano.sources, huella]);
+  const efx = useEfectosSala({ activo: salaActiva, sala, paredes, barrerasPlano: plano.barriers, esc, techo_m: techo, huella, campo: salaActiva ? campo : null, campos, emisorDe, referenciaPorOmision: referenciaSala });
+  // Vista común (heat map, lienzo y escena 3D): el cuarto de I-131 o la sala elegida.
+  const vt = useMemo(() => (salaActiva
+    ? { campoTID: efx.campoTID, paciente: efx.referencia, equiposEscena: efx.equiposEscena, etiqueta: efx.etiquetaFuente, z_m: efx.zFuente_m,
+      marcas: efx.resultados.map((r) => ({ x: r.equipo.x, y: r.equipo.y, nombre: r.equipo.nombre, color: COLOR_SEMAFORO[r.combinado] })) }
+    : { campoTID: tid.campoTID, paciente: tid.paciente, equiposEscena: tid.equiposEscena, etiqueta: `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq`, z_m: tid.p.zPaciente_m,
+      marcas: tid.resultados.map((r) => ({ x: r.equipo.x, y: r.equipo.y, nombre: r.equipo.nombre, color: COLOR_SEMAFORO[r.evaluacion.semaforo] })) }),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- equiposEscena se deriva de resultados y esc
+  [salaActiva, efx.campoTID, efx.referencia, efx.resultados, efx.etiquetaFuente, efx.zFuente_m, tid.campoTID, tid.paciente, tid.resultados, tid.p, esc]);
+  const verTID = ELECTRONICA_TID_3D && capa3D !== 'rf' && !!vt.campoTID;
   // En «volumen» la RF no se raya en cada corte (se vuelve ilegible): la conectividad queda en los anillos de los equipos.
-  const imagenTID = useCallback((zz: number, alfa: number, conRF = true) => tid.campoTID
-    ? imagenCorteTID(tid.campoTID, corteTID(tid.campoTID, zz), { alfa, rf: conRF && capa3D === 'ambas' && campo && nivelMostrado ? { nivel: corteHorizontal({ ...campo, nivel: nivelMostrado }, zz), umbral_dBm: campo.umbral_dBm } : undefined })
-    : null, [tid.campoTID, capa3D, campo, nivelMostrado]);
+  const campoDosis = vt.campoTID;
+  const imagenTID = useCallback((zz: number, alfa: number, conRF = true) => campoDosis
+    ? imagenCorteTID(campoDosis, corteTID(campoDosis, zz), { alfa, rf: conRF && capa3D === 'ambas' && campo && nivelMostrado ? { nivel: corteHorizontal({ ...campo, nivel: nivelMostrado }, zz), umbral_dBm: campo.umbral_dBm } : undefined })
+    : null, [campoDosis, capa3D, campo, nivelMostrado]);
   const glbEquipos = useMemo(() => {
     if (!ELECTRONICA_TID_3D || bunker.modo !== 'real' || !plano.sources.length) return [];
     // Mismo pipeline que la vista 3D del búnker: equipo de la escena médica → modelo GLB (VITE_EQUIPO_GLB_BASE).
@@ -262,11 +282,11 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       ctx.fillStyle = '#0f172a'; ctx.font = '10px sans-serif'; ctx.fillText(`${e.nombre} (az ${e.azimut_deg}°)`, Math.min(cssW - 110, Math.max(2, ax - 50)), Math.max(10, Math.min(cssH - 4, ay + (ay < cy ? 14 : -6))));
     }
     if (ELECTRONICA_TID_3D && capa3D !== 'rf') {
-      if (tid.paciente) { ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(tid.paciente.x), Y(tid.paciente.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
-      for (const r of tid.resultados) {
-        ctx.fillStyle = COLOR_SEMAFORO[r.evaluacion.semaforo]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
-        ctx.fillRect(X(r.equipo.x) - 4, Y(r.equipo.y) - 4, 8, 8); ctx.strokeRect(X(r.equipo.x) - 4, Y(r.equipo.y) - 4, 8, 8);
-        ctx.fillStyle = oscuro ? '#f8fafc' : '#0f172a'; ctx.font = '9px sans-serif'; ctx.fillText(r.equipo.nombre.split(' ')[0], X(r.equipo.x) + 6, Y(r.equipo.y) + 3);
+      if (vt.paciente) { ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(vt.paciente.x), Y(vt.paciente.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      for (const r of vt.marcas) {
+        ctx.fillStyle = r.color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
+        ctx.fillRect(X(r.x) - 4, Y(r.y) - 4, 8, 8); ctx.strokeRect(X(r.x) - 4, Y(r.y) - 4, 8, 8);
+        ctx.fillStyle = oscuro ? '#f8fafc' : '#0f172a'; ctx.font = '9px sans-serif'; ctx.fillText(r.nombre.split(' ')[0], X(r.x) + 6, Y(r.y) + 3);
       }
     }
     for (const m of medVisibles) {
@@ -274,7 +294,7 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(X(px), Y(py), 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     }
-  }, [lienzoMontado, campo, corte, paredes, servicioVisible, emisorInterior, emisorExterior, medVisibles, esc, verTID, imagenTID, z, capa3D, tid.paciente, tid.resultados, oscuro]);
+  }, [lienzoMontado, campo, corte, paredes, servicioVisible, emisorInterior, emisorExterior, medVisibles, esc, verTID, imagenTID, z, capa3D, vt.paciente, vt.marcas, oscuro]);
 
   // ── Vista 3D (Babylon, carga diferida) ──
   const lienzo3D = useRef<HTMLCanvasElement | null>(null);
@@ -308,13 +328,13 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       ...(ELECTRONICA_TID_3D ? {
         tema: oscuro ? 'oscuro' as const : 'claro' as const,
         modoBunker: bunker.modo,
-        paciente: tid.paciente ? { x_m: tid.paciente.x * esc, y_m: tid.paciente.y * esc, z_m: tid.p.zPaciente_m, etiqueta: `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq` } : undefined,
-        equipos: tid.equiposEscena,
+        paciente: vt.paciente ? { x_m: vt.paciente.x * esc, y_m: vt.paciente.y * esc, z_m: vt.z_m, etiqueta: vt.etiqueta } : undefined,
+        equipos: vt.equiposEscena,
         glbEquipos,
         modeloCuarto: bunker.modelo ? { clave: `${bunker.modelo.clave}|${JSON.stringify(bunker.ajuste)}`, formato: bunker.modelo.formato, archivo: bunker.modelo.archivo, mallas: bunker.modelo.mallas, ajuste: bunker.ajuste } : null,
       } : {}),
     };
-  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, tid.paciente, tid.p, tid.equiposEscena, glbEquipos]);
+  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, vt.paciente, vt.z_m, vt.etiqueta, vt.equiposEscena, glbEquipos]);
 
   useEffect(() => {
     if (!VISOR_3D_BABYLON || !lienzo3D.current || !datosEscena) return;
@@ -363,7 +383,8 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
         {ELECTRONICA_TID_3D && (
           <div className="flex flex-wrap items-center gap-3 text-[11px]" data-testid="tid-geometria">
             <span className="font-semibold">Geometría:</span>
-            <label className="flex items-center gap-1"><input type="radio" checked={geom === 'ejemplo'} onChange={() => setGeom('ejemplo')} data-testid="tid-geom-ejemplo" /> {NOMBRE_CUARTO_I131}</label>
+            {ELECTRONICA_SALAS && <SelectorSala sala={sala} onChange={setSala} />}
+            <label className="flex items-center gap-1"><input type="radio" checked={geom === 'ejemplo'} onChange={() => setGeom('ejemplo')} data-testid="tid-geom-ejemplo" /> {ejemplo ? ejemplo.nombre : NOMBRE_CUARTO_I131}</label>
             <label className="flex items-center gap-1"><input type="radio" checked={geom === 'plano'} onChange={() => setGeom('plano')} data-testid="tid-geom-plano" /> plano del proyecto</label>
             <span className="text-slate-500 dark:text-slate-400">(el diálogo no modifica el plano)</span>
           </div>
@@ -474,7 +495,8 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
           </div>
         )}
 
-        {ELECTRONICA_TID_3D && campo && <PanelElectronicaTID t={tid} esc={esc} />}
+        {ELECTRONICA_TID_3D && campo && !salaActiva && <PanelElectronicaTID t={tid} esc={esc} />}
+        {salaActiva && campo && <PanelEfectosSala s={efx} esc={esc} />}
 
         <table className="w-full text-[10px]" data-testid="rf3d-cobertura">
           <thead><tr className="text-left text-slate-500"><th>Capa</th><th>f (MHz)</th><th>Emisor</th><th>Volumen: buena / marginal / sin servicio</th><th>Corte z = {z.toFixed(2)} m</th></tr></thead>
