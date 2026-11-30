@@ -205,17 +205,23 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
     return e ? { x: e.x, y: e.y, z_m: e.z_m } : null;
   }, [emisorInterior]);
   const pacientePorOmision = useMemo(() => (geom === 'ejemplo' && ELECTRONICA_TID_3D ? { ...PACIENTE_CUARTO_I131 } : pacienteDelPlano(plano.sources, huella)), [geom, plano.sources, huella]);
-  const tid = useElectronicaTID({ paredes, barrerasPlano: plano.barriers, esc, campo: ELECTRONICA_TID_3D && !salaActiva ? campo : null, campos, emisorDe, pacientePorOmision });
+  const tidBase = useElectronicaTID({ paredes, barrerasPlano: plano.barriers, esc, campo: ELECTRONICA_TID_3D && !salaActiva ? campo : null, campos, emisorDe, pacientePorOmision });
   const referenciaSala = useMemo(() => (ejemplo && geom === 'ejemplo' ? ejemplo.referencia : referenciaSalaEnPlano(sala, plano.sources) ?? pacienteDelPlano(plano.sources, huella)), [ejemplo, geom, sala, plano.sources, huella]);
   const efx = useEfectosSala({ activo: salaActiva, sala, paredes, barrerasPlano: plano.barriers, esc, techo_m: techo, huella, campo: salaActiva ? campo : null, campos, emisorDe, referenciaPorOmision: referenciaSala });
   // Vista común (heat map, lienzo y escena 3D): el cuarto de I-131 o la sala elegida.
   const vt = useMemo(() => (salaActiva
     ? { campoTID: efx.campoTID, paciente: efx.referencia, equiposEscena: efx.equiposEscena, etiqueta: efx.etiquetaFuente, z_m: efx.zFuente_m,
       marcas: efx.resultados.map((r) => ({ x: r.equipo.x, y: r.equipo.y, nombre: r.equipo.nombre, color: COLOR_SEMAFORO[r.combinado] })) }
-    : { campoTID: tid.campoTID, paciente: tid.paciente, equiposEscena: tid.equiposEscena, etiqueta: `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq`, z_m: tid.p.zPaciente_m,
-      marcas: tid.resultados.map((r) => ({ x: r.equipo.x, y: r.equipo.y, nombre: r.equipo.nombre, color: COLOR_SEMAFORO[r.evaluacion.semaforo] })) }),
+    : { campoTID: tidBase.campoTID, paciente: tidBase.paciente, equiposEscena: tidBase.equiposEscena, etiqueta: `Paciente I-131 ${(tidBase.p.A0_MBq / 1000).toFixed(1)} GBq`, z_m: tidBase.p.zPaciente_m,
+      marcas: tidBase.resultados.map((r) => ({ x: r.equipo.x, y: r.equipo.y, nombre: r.equipo.nombre, color: COLOR_SEMAFORO[r.evaluacion.semaforo] })) }),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- equiposEscena se deriva de resultados y esc
-  [salaActiva, efx.campoTID, efx.referencia, efx.resultados, efx.etiquetaFuente, efx.zFuente_m, tid.campoTID, tid.paciente, tid.resultados, tid.p, esc]);
+  [salaActiva, efx.campoTID, efx.referencia, efx.resultados, efx.etiquetaFuente, efx.zFuente_m, tidBase.campoTID, tidBase.paciente, tidBase.resultados, tidBase.p, esc]);
+  // `tid` = lo que ven la escena 3D y el búnker «Real»: el cuarto de I-131 o la sala elegida (mismo contrato).
+  const tid = useMemo(() => (salaActiva
+    ? { ...tidBase, paciente: efx.referencia, equiposEscena: efx.equiposEscena, p: { ...tidBase.p, zPaciente_m: efx.zFuente_m } }
+    : tidBase),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- equiposEscena se deriva de resultados
+  [salaActiva, tidBase, efx.referencia, efx.resultados, efx.zFuente_m]);
   const verTID = ELECTRONICA_TID_3D && capa3D !== 'rf' && !!vt.campoTID;
   // En «volumen» la RF no se raya en cada corte (se vuelve ilegible): la conectividad queda en los anillos de los equipos.
   const campoDosis = vt.campoTID;
@@ -328,13 +334,13 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       ...(ELECTRONICA_TID_3D ? {
         tema: oscuro ? 'oscuro' as const : 'claro' as const,
         modoBunker: bunker.modo,
-        paciente: vt.paciente ? { x_m: vt.paciente.x * esc, y_m: vt.paciente.y * esc, z_m: vt.z_m, etiqueta: vt.etiqueta } : undefined,
-        equipos: vt.equiposEscena,
+        paciente: tid.paciente ? { x_m: tid.paciente.x * esc, y_m: tid.paciente.y * esc, z_m: tid.p.zPaciente_m, etiqueta: salaActiva ? efx.etiquetaFuente : `Paciente I-131 ${(tid.p.A0_MBq / 1000).toFixed(1)} GBq` } : undefined,
+        equipos: tid.equiposEscena,
         glbEquipos,
         modeloCuarto: bunker.modelo ? { clave: `${bunker.modelo.clave}|${JSON.stringify(bunker.ajuste)}`, formato: bunker.modelo.formato, archivo: bunker.modelo.archivo, mallas: bunker.modelo.mallas, ajuste: bunker.ajuste } : null,
       } : {}),
     };
-  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, vt.paciente, vt.z_m, vt.etiqueta, vt.equiposEscena, glbEquipos]);
+  }, [campo, nivelMostrado, modo3D, z, corte, servicioVisible, emisorInterior, esc, techo, paredes, medVisibles, verTID, imagenTID, oscuro, bunker.modo, bunker.modelo, bunker.ajuste, tid.paciente, tid.p, tid.equiposEscena, glbEquipos]);
 
   useEffect(() => {
     if (!VISOR_3D_BABYLON || !lienzo3D.current || !datosEscena) return;
