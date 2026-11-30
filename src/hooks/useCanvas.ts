@@ -118,21 +118,6 @@ export function useCanvas(
   const dragStateRef = useRef<CadDragState | null>(null);
   const backgroundImageRef = useRef<HTMLImageElement | null>(null);
 
-  // Load background image
-  useEffect(() => {
-    if (floorPlan.imageUrl) {
-      const img = new Image();
-      img.onload = () => {
-        backgroundImageRef.current = img;
-        draw();
-      };
-      img.src = floorPlan.imageUrl;
-    } else {
-      backgroundImageRef.current = null;
-      draw();
-    }
-  }, [floorPlan.imageUrl]);
-
   // Coordinate transformation: screen -> world
   const screenToWorld = useCallback((sx: number, sy: number) => {
     return {
@@ -928,6 +913,22 @@ export function useCanvas(
 
     drawCanvasScaleHud(ctx, viewportRenderState, { width: w, height: h });
   }, [floorPlan, canvasState, drawingState, worldToScreen, sampleLines, ghostPos, activeTool, selectionWindow, lassoPath]);
+
+  // Load background image (declarado después de `draw` para no usarlo antes de su declaración; mismas dependencias)
+  useEffect(() => {
+    if (floorPlan.imageUrl) {
+      const img = new Image();
+      img.onload = () => {
+        backgroundImageRef.current = img;
+        draw();
+      };
+      img.src = floorPlan.imageUrl;
+    } else {
+      backgroundImageRef.current = null;
+      draw();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sólo al cambiar la imagen; el redibujo por estado lo hace el efecto siguiente
+  }, [floorPlan.imageUrl]);
 
   // Redraw when state changes
   useEffect(() => {

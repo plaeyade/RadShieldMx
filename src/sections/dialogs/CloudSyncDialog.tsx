@@ -66,6 +66,8 @@ export default function CloudSyncDialog({ open, onOpenChange }: Props) {
     if (u) { setTab('projects'); loadProjects(); }
   }, []);
 
+  // Al abrir el diálogo se consulta el servidor (sistema externo): es el uso correcto de un efecto.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- las llamadas actualizan el estado tras la respuesta de red
   useEffect(() => { if (open) { checkHealth(); checkAuth(); } }, [open, checkAuth]);
 
   const handleLogin = async () => {

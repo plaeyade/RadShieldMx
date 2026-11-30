@@ -3,7 +3,7 @@
  * Encuentra y resalta barreras/fuentes por nombre
  * Ref: Card, Mackinlay & Shneiderman (1999) — Information Visualization
  */
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { Search, X, ChevronDown, ChevronUp } from 'lucide-react';
 import type { FloorPlan, Barrier, RadiationSource } from '@/types/radshield';
 
@@ -24,7 +24,6 @@ interface SearchResult {
 export default function CanvasSearch({ floorPlan, onFocusElement }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,8 +45,9 @@ export default function CanvasSearch({ floorPlan, onFocusElement }: Props) {
     if (isOpen) setTimeout(() => inputRef.current?.focus(), 100);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!query.trim()) { setResults([]); return; }
+  // Resultados derivados de la consulta y el plano (antes se copiaban a un estado dentro de un efecto).
+  const results = useMemo<SearchResult[]>(() => {
+    if (!query.trim()) return [];
     const q = query.toLowerCase();
     const found: SearchResult[] = [];
     floorPlan.barriers.forEach(b => {
@@ -60,9 +60,14 @@ export default function CanvasSearch({ floorPlan, onFocusElement }: Props) {
         found.push({ element: s, type: 'source', x: s.x, y: s.y });
       }
     });
-    setResults(found);
-    setActiveIndex(0);
+    return found;
   }, [query, floorPlan]);
+  // Al cambiar los resultados se vuelve al primero (ajuste de estado durante el render, patrón recomendado por React).
+  const [resultadosPrevios, setResultadosPrevios] = useState(results);
+  if (resultadosPrevios !== results) {
+    setResultadosPrevios(results);
+    setActiveIndex(0);
+  }
 
   const navigate = useCallback((dir: 1 | -1) => {
     if (!results.length) return;

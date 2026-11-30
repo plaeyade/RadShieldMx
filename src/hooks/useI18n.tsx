@@ -45,6 +45,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook del contexto definido en este archivo; sólo afecta Fast Refresh en desarrollo, no al build
 export function useI18n() {
   return useContext(I18nContext);
 }

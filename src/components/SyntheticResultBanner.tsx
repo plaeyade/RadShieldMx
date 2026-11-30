@@ -19,6 +19,7 @@ export function NotForSignatureNotice() {
 }
 
 /** Sella cada página de un jsPDF con la leyenda de etapa 0. */
+// eslint-disable-next-line react-refresh/only-export-components -- utilidad de PDF ligada al aviso del banner; sólo afecta Fast Refresh en desarrollo, no al build
 export function stampNotForSignature(doc: { getNumberOfPages(): number; setPage(n: number): unknown; setFontSize(n: number): unknown;
   setTextColor(r: number, g: number, b: number): unknown; text(t: string, x: number, y: number, o?: unknown): unknown;
   internal: { pageSize: { getWidth(): number; getHeight(): number } } }): void {

@@ -22,6 +22,7 @@ function getStoredBackendURL() {
 // Backend URL: configurable via env / localStorage / auto-detect.
 // Production builds are static/offline-first unless backend is explicitly enabled.
 const STORED_BACKEND_URL = getStoredBackendURL();
+// eslint-disable-next-line react-refresh/only-export-components -- configuración y cliente tRPC compartidos con el proveedor; sólo afecta Fast Refresh en desarrollo, no al build
 export const BACKEND_ENABLED =
   import.meta.env.VITE_ENABLE_BACKEND === "true" ||
   !!STORED_BACKEND_URL;
@@ -31,6 +32,7 @@ function normalizeTrpcURL(url: string) {
   return trimmed.endsWith("/api/trpc") ? trimmed : `${trimmed}/api/trpc`;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- configuración y cliente tRPC compartidos con el proveedor; sólo afecta Fast Refresh en desarrollo, no al build
 export const BACKEND_URL = BACKEND_ENABLED
   ? normalizeTrpcURL(
       STORED_BACKEND_URL ||
@@ -41,6 +43,7 @@ export const BACKEND_URL = BACKEND_ENABLED
     )
   : `${window.location.origin}/api/trpc`;
 
+// eslint-disable-next-line react-refresh/only-export-components -- configuración y cliente tRPC compartidos con el proveedor; sólo afecta Fast Refresh en desarrollo, no al build
 export const trpc: any = createTRPCReact<any>();
 
 const queryClient = new QueryClient({
@@ -89,6 +92,7 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- configuración y cliente tRPC compartidos con el proveedor; sólo afecta Fast Refresh en desarrollo, no al build
 export function setBackendURL(url: string) {
   localStorage.setItem("radshield_backend_url", url);
   window.location.reload();

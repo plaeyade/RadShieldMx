@@ -1,23 +1,4 @@
 {
- "total": 24,
- "errores": {
-  "src/components/A11yAnnouncer.tsx::react-refresh/only-export-components": 1,
-  "src/components/CanvasSearch.tsx::react-hooks/set-state-in-effect": 1,
-  "src/components/SyntheticResultBanner.tsx::react-refresh/only-export-components": 1,
-  "src/components/ui/badge.tsx::react-refresh/only-export-components": 1,
-  "src/components/ui/button.tsx::react-refresh/only-export-components": 1,
-  "src/hooks/useCanvas.ts::react-hooks/immutability": 1,
-  "src/hooks/useDarkMode.tsx::react-refresh/only-export-components": 1,
-  "src/hooks/useI18n.tsx::react-refresh/only-export-components": 1,
-  "src/hooks/useWakeLock.ts::react-hooks/set-state-in-effect": 1,
-  "src/providers/trpc.tsx::react-refresh/only-export-components": 4,
-  "src/sections/CanvasArea.tsx::react-hooks/set-state-in-effect": 1,
-  "src/sections/WelcomeScreen.tsx::react-hooks/set-state-in-effect": 1,
-  "src/sections/dialogs/AutoBarrierDetectionDialog.tsx::react-hooks/refs": 1,
-  "src/sections/dialogs/CloudSyncDialog.tsx::react-hooks/set-state-in-effect": 1,
-  "src/sections/dialogs/ComplianceCertificationDialog.tsx::react-hooks/purity": 2,
-  "src/sections/dialogs/EvidencePackDialog.tsx::react-hooks/set-state-in-effect": 1,
-  "src/sections/dialogs/MCCloudDialog.tsx::react-hooks/set-state-in-effect": 1,
-  "src/sections/dialogs/medical3d/escena/camaras.tsx::react-hooks/immutability": 3
- }
+ "total": 0,
+ "errores": {}
 }
