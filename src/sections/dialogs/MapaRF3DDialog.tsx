@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Layers3 } from 'lucide-react';
 import { useCanvasStore } from '@/stores/canvasStore';
-import { ELECTRONICA_TID_3D, VISOR_3D_BABYLON } from '@/lib/featureFlags';
+import { ELECTRONICA_TID_3D, RF_JUNTAS_FDTD, RF_SIONNA_MEDICIONES, VISOR_3D_BABYLON } from '@/lib/featureFlags';
 import { barrerasCuartoI131, ESCALA_CUARTO_I131_M_PX, NOMBRE_CUARTO_I131, PACIENTE_CUARTO_I131 } from '@/lib/rf/ejemploCuartoI131';
 import { COLOR_SEMAFORO, corteTID, imagenCorteTID } from '@/lib/rf/electronicaTID';
 import { buildMedicalScene } from '@/lib/medical3D/sceneBuilder';
@@ -20,8 +20,11 @@ import { pacienteDelPlano, useBunkerReal, useElectronicaTID, useTemaOscuro } fro
 import { MATERIALES_RF } from '@/lib/rf/materialesRF';
 import { paredesRFDesdePlano, type ParedRF } from '@/lib/rf/mapaRF';
 import { BANDAS_DAS_MHZ, SERVICIOS_RF, tablaAtenuacionPorBanda, MUROS_REFERENCIA, type ServicioRF } from '@/lib/rf/bandasRF';
+import { aplicarJuntas, juntasEjemploCuartoI131, type JuntaRF, type ResultadoJuntas } from '@/lib/rf/fugaJuntas';
+import { escenaParaSionna } from '@/lib/rf/escenaSionna';
+import { PanelJuntas, PanelSionnaMediciones } from './mapaRF3D/OndaCompleta';
 import {
-  calcularCampo3D, cobertura, corteHorizontal, huellaDeParedes, type Campo3D, type EmisorExterior, type EmisorInterior, type ParedRF3D,
+  calcularCampo3D, crearEvaluadorNivel3D, cobertura, corteHorizontal, huellaDeParedes, type Campo3D, type EmisorExterior, type EmisorInterior, type ParedRF3D,
 } from '@/lib/rf/campoRF3D';
 import { conectarEscaner, fusionarMediciones, parsearCSVMediciones, type Medicion, type MetodoFusion, type ResultadoFusion } from '@/lib/rf/fusionMediciones';
 import type { DatosEscenaRF, EscenaRF3D } from '@/lib/rf/escenaRF3D';
@@ -120,6 +123,9 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
   const [wsUrl, setWsUrl] = useState('ws://localhost:8765');
   const [wsEstado, setWsEstado] = useState<string>('desconectado');
   const cerrarWs = useRef<(() => void) | null>(null);
+  // VITE_RF_JUNTAS_FDTD: juntas y puertas con la tabla de onda completa (por omisión, las del cuarto de ejemplo).
+  const [juntas, setJuntas] = useState<JuntaRF[]>(() => (RF_JUNTAS_FDTD ? juntasEjemploCuartoI131() : []));
+  const [juntasActivas, setJuntasActivas] = useState(RF_JUNTAS_FDTD);
 
   const paredes: ParedRF3D[] = useMemo(() => {
     const estructural = Object.fromEntries(plano.barriers.map((b) => [b.id, b.structuralElement]));
@@ -145,7 +151,7 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
   }, [exteriorMod]);
 
   const campos = useMemo(() => {
-    const out: Record<string, { campo: Campo3D | null; error: string | null }> = {};
+    const out: Record<string, { campo: Campo3D | null; error: string | null; juntas?: ResultadoJuntas }> = {};
     if (!paredes.length) return out;
     const losaB = losa > 0 ? { capas: [{ material: 'concreto', espesor_mm: losa }] } : null;
     for (const id of activos) {
@@ -154,18 +160,22 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
       try {
         const ints = s.tipoEmisor === 'interior' ? [emisorInterior(s)].filter((e): e is EmisorInterior => !!e) : [];
         const exts = s.tipoEmisor === 'exterior' ? [emisorExterior(s)] : [];
-        out[id] = {
-          campo: calcularCampo3D(s, paredes, { interiores: ints, exteriores: exts }, {
-            escala_m_px: esc, celda_m: celda, n: nExp, topeFugaConductor_dB: tope,
-            envolvente: { techo_m: techo, losaTecho: losaB, losaPiso: losaB },
-            f_MHz: s.grupo === 'das' ? BANDAS_DAS_MHZ[bandaDAS] : undefined,
-          }),
-          error: null,
+        const opts = {
+          escala_m_px: esc, celda_m: celda, n: nExp, topeFugaConductor_dB: tope,
+          envolvente: { techo_m: techo, losaTecho: losaB, losaPiso: losaB },
+          f_MHz: s.grupo === 'das' ? BANDAS_DAS_MHZ[bandaDAS] : undefined,
         };
+        let c = calcularCampo3D(s, paredes, { interiores: ints, exteriores: exts }, opts);
+        let rj: ResultadoJuntas | undefined;
+        if (RF_JUNTAS_FDTD && juntasActivas && juntas.length) {
+          rj = aplicarJuntas(c, crearEvaluadorNivel3D(s, paredes, { interiores: ints, exteriores: exts }, opts), juntas, paredes);
+          c = { ...c, nivel: rj.nivel };
+        }
+        out[id] = { campo: c, error: null, juntas: rj };
       } catch (e) { out[id] = { campo: null, error: (e as Error).message }; }
     }
     return out;
-  }, [paredes, activos, esc, celda, nExp, tope, techo, losa, bandaDAS, emisorInterior, emisorExterior]);
+  }, [paredes, activos, esc, celda, nExp, tope, techo, losa, bandaDAS, emisorInterior, emisorExterior, juntas, juntasActivas]);
 
   const servicioVisible = SERVICIOS_RF.find((s) => s.id === visible)!;
   const campo = campos[visible]?.campo ?? null;
@@ -515,6 +525,30 @@ export default function MapaRF3DDialog({ open, onOpenChange }: Props) {
             {fusion.r && <> Sesgo del modelo {fmt(fusion.r.sesgo_dB)} dB · RMSE del modelo {fmt(fusion.r.rmseModelo_dB)} dB → fusionado (validación dejando uno fuera) {fmt(fusion.r.rmseFusionLOO_dB)} dB · {fusion.r.metodo === 'kriging' ? `kriging, alcance ${fmt(fusion.r.variograma!.alcance_m)} m, nugget ${fmt(fusion.r.variograma!.nugget)} dB²` : 'IDW'}.</>}
           </p>
         </div>
+
+        {RF_JUNTAS_FDTD && (
+          <PanelJuntas juntas={juntas} setJuntas={setJuntas} activas={juntasActivas} setActivas={setJuntasActivas} paredes={paredes} esc={esc}
+            techo_m={techo} f_MHz={campo?.f_MHz ?? null} resultado={campos[visible]?.juntas} tope_dB={tope} onEjemplo={() => setJuntas(juntasEjemploCuartoI131())} />
+        )}
+
+        {RF_SIONNA_MEDICIONES && (
+          <PanelSionnaMediciones campo={campo} nivel={nivelMostrado} onUsarMediciones={(m) => setMediciones(m)}
+            limites_m={huella ? { x0: huella.x0 * esc, y0: huella.y0 * esc, x1: huella.x1 * esc, y1: huella.y1 * esc } : null}
+            escena={() => {
+              const primero = activos.map((id) => campos[id]?.campo).find((c): c is Campo3D => !!c);
+              if (!primero) return null;
+              const losaB = losa > 0 ? { capas: [{ material: 'concreto', espesor_mm: losa }] } : null;
+              return escenaParaSionna({
+                nombre: plano.name ?? 'Plano', paredes, escala_m_px: esc, campo: primero,
+                envolvente: { techo_m: techo, losaTecho: losaB, losaPiso: losaB },
+                emisores: activos.map((id) => SERVICIOS_RF.find((x) => x.id === id)).filter((x): x is ServicioRF => !!x).map((sv) => ({
+                  servicio: sv, f_MHz: sv.grupo === 'das' ? BANDAS_DAS_MHZ[bandaDAS] : undefined,
+                  interior: sv.tipoEmisor === 'interior' ? emisorInterior(sv) : null, exterior: sv.tipoEmisor === 'exterior' ? emisorExterior(sv) : null,
+                })),
+                juntas: RF_JUNTAS_FDTD && juntasActivas ? juntas : undefined,
+              });
+            }} />
+        )}
 
         <details className="text-[10px]" open data-testid="rf3d-tabla-materiales">
           <summary className="text-[11px] font-semibold cursor-pointer">Atenuación por material y banda (dB, incidencia normal; * extrapolado fuera del rango de ITU-R P.2040-3; F = tope de fuga)</summary>

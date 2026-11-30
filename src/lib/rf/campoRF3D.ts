@@ -122,10 +122,11 @@ function perdidaLosa(ctx: Contexto, losa: BarreraRF | null): number {
  * Pérdidas por obstáculos (dB) del rayo entre A (px, z en m) y B. Las paredes cuentan si el cruce queda entre 0 y
  * su altura; las losas si el rayo atraviesa z = techo o z = 0 dentro de la huella.
  */
-export function perdidaObstaculos3D(ctx: Contexto, a: Punto & { z: number }, b: Punto & { z: number }): { dB: number; paredes: string[]; losas: number } {
+export function perdidaObstaculos3D(ctx: Contexto, a: Punto & { z: number }, b: Punto & { z: number }, excluir?: string): { dB: number; paredes: string[]; losas: number } {
   let L = 0, losas = 0;
   const cruzadas: string[] = [];
   for (const w of ctx.paredes) {
+    if (excluir && w.id === excluir) continue;
     const t = cruceEnPlanta(a, b, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 });
     if (t == null) continue;
     const z = a.z + t * (b.z - a.z);
@@ -262,4 +263,57 @@ export function cobertura(valores: ArrayLike<number>, umbral_dBm: number, margen
   }
   const N = Math.max(1, valores.length);
   return { buena: b / N, marginal: m / N, sinServicio: s / N };
+}
+
+/**
+ * Evaluador puntual del mismo modelo (sin la pérdida por el cuerpo): lo usa la corrección local por juntas
+ * (fugaJuntas.ts, bandera VITE_RF_JUNTAS_FDTD) para obtener el nivel incidente en cada lado de una junta y la pérdida
+ * de los demás muros entre la junta y cada celda. `excluir` omite el muro que contiene la junta.
+ */
+export interface EvaluadorNivel3D {
+  f_GHz: number; n: number; d0_m: number; grx_dBi: number; fspl0_dB: number; cuerpo_dB: number; escala_m_px: number;
+  /** Mejor nivel (dBm) en el punto p (x, y en px; z en m), sin cuerpo. */
+  nivelSinCuerpo(p: Punto & { z: number }, excluir?: string): number;
+  /** Pérdida de muros y losas entre a y b (dB). */
+  obstaculos(a: Punto & { z: number }, b: Punto & { z: number }, excluir?: string): number;
+}
+
+export function crearEvaluadorNivel3D(
+  servicio: ServicioRF,
+  paredes: readonly ParedRF3D[],
+  emisores: { interiores?: readonly EmisorInterior[]; exteriores?: readonly EmisorExterior[] },
+  opciones: OpcionesCampo3D,
+): EvaluadorNivel3D {
+  const esc = opciones.escala_m_px;
+  const env: Envolvente = { ...ENVOLVENTE_POR_OMISION, ...(opciones.envolvente ?? {}) };
+  const f_MHz = opciones.f_MHz ?? servicio.f_MHz;
+  const ctx: Contexto = { paredes, env, huella: huellaDeParedes(paredes), f_GHz: f_MHz / 1000, tope: opciones.topeFugaConductor_dB ?? 60, perdidas: {} };
+  const n = opciones.n ?? 2, d0 = opciones.d0_m ?? 1, grx = opciones.grx_dBi ?? 0;
+  const fspl0 = fspl_dB(d0, ctx.f_GHz);
+  const ints = emisores.interiores ?? [], exts = emisores.exteriores ?? [];
+  const lejos_px = 1000 / esc;
+  const dirs = exts.map((e) => {
+    const az = (e.azimut_deg * Math.PI) / 180, el = (e.elevacion_deg * Math.PI) / 180;
+    return { dx: Math.sin(az), dy: -Math.cos(az), tanEl: Math.tan(el) };
+  });
+  return {
+    f_GHz: ctx.f_GHz, n, d0_m: d0, grx_dBi: grx, fspl0_dB: fspl0, escala_m_px: esc,
+    cuerpo_dB: opciones.perdidaCuerpo_dB ?? servicio.perdidaCuerpo_dB,
+    nivelSinCuerpo(p, excluir) {
+      let mejor = Number.NEGATIVE_INFINITY;
+      for (const e of ints) {
+        const d = Math.max(Math.hypot((p.x - e.x) * esc, (p.y - e.y) * esc, p.z - e.z_m), 0.1);
+        const v = e.pire_dBm + grx - (fspl0 + 10 * n * Math.log10(d / d0) + perdidaObstaculos3D(ctx, { x: e.x, y: e.y, z: e.z_m }, p, excluir).dB);
+        if (v > mejor) mejor = v;
+      }
+      exts.forEach((e, t) => {
+        const dd = dirs[t];
+        const lejos = { x: p.x + dd.dx * lejos_px, y: p.y + dd.dy * lejos_px, z: p.z + dd.tanEl * 1000 };
+        const v = e.nivelFachada_dBm + grx - perdidaObstaculos3D(ctx, p, lejos, excluir).dB;
+        if (v > mejor) mejor = v;
+      });
+      return mejor;
+    },
+    obstaculos: (a, b, excluir) => perdidaObstaculos3D(ctx, a, b, excluir).dB,
+  };
 }

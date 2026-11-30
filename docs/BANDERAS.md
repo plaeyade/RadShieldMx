@@ -32,6 +32,8 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 | `MAPA_RF` / `VITE_MAPA_RF` | apagada (desde el 28-11-2026) | Mapa RF de Bluetooth LE 2.4 GHz para la telemetría del paciente en aislamiento de I-131: RSSI con el modelo multi-pared, zonas muertas, puntos calientes y gateway sugerido (Verificación → «Mapa RF (Bluetooth)»). No calcula dosis de blindaje. Ver [MAPA-RF.md](MAPA-RF.md). |
 | `MAPA_RF_3D` / `VITE_MAPA_RF_3D` | apagada (desde el 28-11-2026) | Mapa RF 3D multi-señal: celular 700–3500 MHz, Wi-Fi 2.4/5/6 GHz, BLE, telemetría WMTS, repetidora/DAS y TV UHF, con atenuación por material y banda, cortes horizontales, volumen 3D en Babylon y fusión de mediciones (CSV/WebSocket, kriging/IDW) (Verificación → «Mapa RF 3D (multi-señal)»). Independiente de `MAPA_RF`. No calcula dosis. Ver [MAPA-RF-3D.md](MAPA-RF-3D.md). |
 | `ELECTRONICA_TID_3D` / `VITE_ELECTRONICA_TID_3D` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D (requiere `MAPA_RF_3D`): dosis total ionizante (Gy/año) en cada equipo electrónico con el paciente de I-131 y el blindaje del motor de dosis, semáforo frente a la susceptibilidad de sus componentes, heat map log (corte y volumen) superpuesto a la RF, cuarto plomado de ejemplo y búnker «Esquemático / Real» (GLB de equipos + cuarto glTF/IFC/STEP). No modifica el plano ni el blindaje. Ver [ELECTRONICA-TID-3D.md](ELECTRONICA-TID-3D.md) y [BUNKER-REAL-3D.md](BUNKER-REAL-3D.md). |
+| `RF_JUNTAS_FDTD` / `VITE_RF_JUNTAS_FDTD` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D (requiere `MAPA_RF_3D`): fuga de RF por juntas y puertas del cuarto plomado con la tabla de onda completa FDTD 2D precalculada (`herramientas/rf_onda_completa`, `src/data/rf/fugaJuntasFDTD.json`): rendijas, traslapes y pasacables como fuentes locales y pérdida equivalente por muro frente al tope de fuga supuesto. No calcula dosis. Ver [RF-ONDA-COMPLETA-JUNTAS.md](RF-ONDA-COMPLETA-JUNTAS.md). |
+| `RF_SIONNA_MEDICIONES` / `VITE_RF_SIONNA_MEDICIONES` | apagada (desde el 29-11-2026) | Dentro del Mapa RF 3D: exportar la escena para Sionna RT (`herramientas/sionna_rt`), importar y comparar su malla (u otra externa) con el modelo, e importar el CSV del protocolo de medición hacia la fusión. Ver [RF-SIONNA-RT.md](RF-SIONNA-RT.md) y [RF-PROTOCOLO-MEDICION.md](RF-PROTOCOLO-MEDICION.md). |
 
 ## 2. Banderas en tiempo de ejecución (`featureFlags`, `src/lib/featureFlags.ts`)
 
@@ -87,13 +89,13 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 
 - **Encendida por omisión:** sólo `VISOR_3D_BABYLON` (vista 3D Babylon, visual) y la histórica `aiPredictions`
   (sin efecto: nadie la lee). `debugMode` sigue a `DEV` (sólo en `npm run dev`).
-- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `ELECTRONICA_TID_3D`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
+- **Apagadas:** `HEATMAP_GPU`, `MENU_AVANZADO`, `MAPA_RF`, `MAPA_RF_3D`, `ELECTRONICA_TID_3D`, `RF_JUNTAS_FDTD`, `RF_SIONNA_MEDICIONES`, `VISORES_EN_REVISION`, `VISOR_HEATMAP_AVANZADO`, `VISOR_ISODOSIS`,
   `VISOR_ISOSUPERFICIE_3D`, `VISOR_DOSE_MAPPING_3D`, `DEPURACION_RENDER`, y todas las demás de las secciones 2 y 3.
 
 Las pruebas que fijan estos valores: `src/__tests__/dialogs/BabylonEquipoGlb.test.tsx` (Babylon encendida; GPU y menú
 avanzado apagados) y `src/__tests__/lib/featureFlagsMotorDosis.test.ts` (visores en revisión, GPU).
 
-## Calendario propuesto de reactivación (adelantado; PENDIENTE de autorización del propietario)
+## Calendario propuesto de reactivación del 28-11-2026 (SUSTITUIDO por el v2.1 autorizado, más abajo)
 
 Propuesta del informe del 28-11-2026. **No sustituye** al calendario vigente de [STAGING.md](STAGING.md) §3 hasta que
 el propietario lo autorice. Cada etapa sigue siendo un PR propio que cambia sólo sus líneas de `.env.staging`.
@@ -109,3 +111,119 @@ el propietario lo autorice. Cada etapa sigue siendo un PR propio que cambia sól
 | `VITE_MAPA_RF`, `VITE_MAPA_RF_3D`, `VITE_ELECTRONICA_TID_3D` | fuera del calendario | por decidir | por decidir | PR #85, #87 y el de esta bandera fusionados; validación con mediciones (RF) y TLD/OSL (TID) | sí |
 | `VITE_DEPURACION_RENDER`, `VITE_MEDICAL_3D_BABYLON_*`, `VITE_MEDICAL_3D_UNITY_*`, `VITE_CANVAS_*` | fuera del calendario | no se propone | — | herramientas de desarrollo o heredadas | — |
 | `VITE_ENABLE_*` (backend, service worker, PACS, Pyodide/OpenCV CDN, web scraper) | fuera del calendario | según despliegue | — | infraestructura de cada sitio | sí (por sitio) |
+
+## Calendario adelantado v2 — AUTORIZADO por el propietario el 29-11-2026 (versión 2.1, adelantada)
+
+El propietario autorizó el calendario v2 el 29-11-2026 «adelantando todo lo posible». Esta versión 2.1 es el
+calendario **vigente** y sustituye a la propuesta del 28-11 y al calendario de [STAGING.md](STAGING.md) §3 (que se
+conserva como historial). Cada cambio de staging sigue siendo un PR propio que toca sólo `.env.staging` y
+`stagingBanderas.test.ts`, y ningún PR se fusiona sin autorización por número.
+
+**Beta** = encendida en staging (Cloudflare) con la leyenda «beta / no validado» en el diálogo; nunca entra en el
+cálculo del blindaje. **D** = el día en que staging quede activo: requiere que el propietario inicie sesión en Cloudflare
+(se está resolviendo aparte; objetivo 30-11-2026). Si D se mueve, todas las betas se recorren lo mismo; las fechas de
+producción que dependen de revisiones o mediciones externas no.
+
+| Bandera / entregable | Beta en staging | Producción | Antes (v2 del 29-11) | En qué se basa la fecha |
+|---|---|---|---|---|
+| Staging Cloudflare (#84) | **D (30-11)** | — | 30-11 | Inicio de sesión del propietario (≈ 15 min). Es el requisito de todas las betas |
+| `VITE_ELECTRONICA_TID_3D` (#88, ya en `main`) + modelos genéricos | **D (30-11)** | beta en producción **11-01-2027**; validada **≈ 08-03-2027** | 02-12 / 15-01 / 15-03 | #88 ya está fusionado: no espera nada para la beta. Dosímetros OSL/TLD puestos el **01-12** (antes 07-12) si el laboratorio los entrega; lectura de un mes el 04-01 + una semana de laboratorio; lectura trimestral ≈ 01-03 |
+| `VITE_VISOR_ISODOSIS`, `VITE_VISOR_HEATMAP_AVANZADO` (etapa 2) | **D (30-11)** | **07-12** | 01-12 / 08-12 | Pruebas visor ↔ motor en verde. La revisión del físico médico (30-11 → 04-12) corre **en paralelo** con la beta; cinco días hábiles de beta |
+| `VITE_VISOR_ISOSUPERFICIE_3D`, `VITE_VISOR_DOSE_MAPPING_3D` (etapa 3) | **D (30-11)** | **11-12** | 01-12 / 15-12 | Mismo motor y misma revisión; nueve días de beta (una semana completa de uso) |
+| `VITE_MAPA_RF`, `VITE_MAPA_RF_3D` | **D (30-11)** | **11-12** como «guía»; validada **14-12** | 01-12 / 18-12 / 08-01-2027 | Como «guía» no necesita la medición (lleva la leyenda de error 6–10 dB). Medición en Toluca **03–04-12** con el kit mínimo gratuito (Android con NetMonster y WiFiAnalyzer, galgas, una baliza BLE o un segundo teléfono con nRF Connect); análisis 07–09-12. Si el sitio no puede, vuelve a 07–11-12 y la validada a 18-12 |
+| `VITE_RF_SIONNA_MEDICIONES` (#89) | **D+1** tras fusionar #89 | **11-12** | 02-12 / 18-12 | Sólo exporta e importa; riesgo bajo |
+| `VITE_RF_JUNTAS_FDTD` (#89) | **D+1** tras fusionar #89 | **14-12** | 02-12 / 08-01-2027 | Gaps con galgas y RSSI dentro y fuera del cuarto en la misma sesión de Toluca (03–04-12) |
+| Corrida C-01 (FDTD de cuarto completo, 2.44 GHz, λ/10, GPU) | — | resultado **30-11 → 04-12** | — (nueva) | Autorizada el 29-11. ≈ 5–10 min de GPU por caso; la corre el propietario con un comando (ver [COLA-CALCULO.md](COLA-CALCULO.md)). Comparación con Sionna y el multi-pared el mismo día |
+| `VITE_MENU_AVANZADO` (etapa 5) | **07-12** | **14-12** | 08-12 / 22-12 | Auditoría de las entradas del menú 30-11 → 04-12, independiente de los visores; una semana de beta |
+| `VITE_HEATMAP_GPU` (etapa 4) | **18-12** | **08-01-2027** | 21-12 / 11-01-2027 | Shader WGSL: tres semanas de desarrollo desde el 30-11 (termina el viernes 18-12). Validar GPU = CPU en dos GPU (la NVIDIA del propietario y una integrada) durante tres semanas de beta, sin pausa de fin de año |
+| Limpieza (etapa 6) | **15-01-2027** | **22-01-2027** | 18-01 / 25-01-2027 | Etapas 2 a 5 con una semana en producción (la última, HEATMAP_GPU, sale el 08-01) |
+| CAD de alto riesgo (`VITE_CANVAS_HIGH_RISK_CAD`, `_EVENT_CONTROLLER_V2`) | staging-cad **01-02-2027** | no antes de **05-04-2027** | no propuesta | Ver §«Unity y CAD de alto riesgo» |
+| Unity (`VITE_MEDICAL_3D_UNITY_*`) | no se propone | — | no propuesta | Ver §«Unity y CAD de alto riesgo»; punto de revisión el 01-03-2027 |
+
+Se puede encender **en cuanto haya staging (D)**: los cuatro visores, `MAPA_RF`, `MAPA_RF_3D` y `ELECTRONICA_TID_3D`
+(todos sus PR ya están en `main`). Al día siguiente de fusionar #89: `RF_JUNTAS_FDTD` y `RF_SIONNA_MEDICIONES`.
+
+**No** se puede todavía: `HEATMAP_GPU` (el shader no existe), `MENU_AVANZADO` (falta la auditoría), `VITE_ENABLE_*`
+(infraestructura de cada sitio).
+
+**Riesgos que moverían fechas:** que staging no quede activo (todas las betas se recorren); que el físico no pueda
+revisar del 30-11 al 04-12 (etapas 2 y 3 se recorren una semana); que la medición de Toluca no pueda ser el 03–04-12
+(vuelve al 07–11-12); que el laboratorio no entregue los OSL el 01-12. Ninguna etapa debe mover la prueba de oro de
+«Guíame» (17.96 mm Pb / 213.77 mm de concreto).
+
+Nivel de las fechas: opinión de expertos (duraciones de revisión y de beta) y calendario de la medición.
+
+### Historial: propuesta v2 del 29-11-2026 antes de la autorización
+
+Sustituye la propuesta anterior cuando el propietario la autorice. Hasta entonces sigue vigente
+[STAGING.md](STAGING.md) §3. Cada cambio de staging es un PR propio que toca sólo `.env.staging` y
+`stagingBanderas.test.ts`.
+
+**Beta** quiere decir encendida en staging (Cloudflare), con la leyenda «beta / no validado» en el diálogo, y nunca en
+el cálculo del blindaje.
+
+| Bandera / entregable | Beta en staging | Producción | En qué se basa la fecha |
+|---|---|---|---|
+| Staging Cloudflare (#84) | 30-11-2026 | — | Lo enciende el propietario: inicia sesión en Cloudflare, unos 15 min. Sin esto no hay beta en línea |
+| Revisar #88 y #89 | 30-11 → 01-12 | — | Autorización por número de PR; pruebas locales en verde |
+| `VITE_VISOR_ISODOSIS`, `VITE_VISOR_HEATMAP_AVANZADO` (etapa 2) | 01-12 | 08-12 | Las pruebas visor ↔ motor ya pasan. El físico médico revisa del 01 al 05-12, y luego una semana en staging |
+| `VITE_VISOR_ISOSUPERFICIE_3D`, `VITE_VISOR_DOSE_MAPPING_3D` (etapa 3) | 01-12, en paralelo con la 2 | 15-12 | Mismas pruebas y misma revisión. Dos semanas en staging, sin congelación de vacaciones |
+| `VITE_MENU_AVANZADO` (etapa 5) | 08-12 | 22-12 | Auditoría de las entradas del menú del 01 al 07-12, independiente de los visores |
+| `VITE_MAPA_RF`, `VITE_MAPA_RF_3D` | 01-12 | 18-12 como «guía»; validada el 08-01-2027 | Medición en el piloto de Toluca del 07 al 11-12; análisis del 14 al 16-12; criterio del protocolo §4 |
+| `VITE_RF_SIONNA_MEDICIONES` | 02-12, tras fusionar #89 | 18-12 | Sólo exporta e importa, con riesgo bajo. Depende de la anterior |
+| `VITE_RF_JUNTAS_FDTD` | 02-12 | 08-01-2027 | Gaps medidos con galgas y RSSI dentro y fuera del cuarto en la misma sesión de Toluca. Comparación del 14 al 18-12 |
+| `VITE_ELECTRONICA_TID_3D` | 02-12, tras fusionar #88 | 15-01-2027 como beta (lectura OSL de un mes); validada ≈ 15-03-2027 | Dosímetros puestos el 07-12. Lectura parcial el 07-01 más una semana de laboratorio; lectura trimestral ≈ 07-03 |
+| `VITE_HEATMAP_GPU` (etapa 4) | 21-12 | 11-01-2027 | Shader WGSL: tres semanas de desarrollo en paralelo desde el 30-11. Validar GPU = CPU en dos GPU: la NVIDIA del propietario y una integrada |
+| Limpieza (etapa 6) | 18-01-2027 | 25-01-2027 | Etapas 2 a 5 con una semana en producción |
+
+Se puede encender **ya** en beta, en cuanto staging esté activo y el PR correspondiente fusionado:
+
+- los cuatro visores, cuyas pruebas ya pasan;
+- `MAPA_RF` y `MAPA_RF_3D`;
+- `ELECTRONICA_TID_3D` (#88);
+- `RF_JUNTAS_FDTD` y `RF_SIONNA_MEDICIONES` (#89).
+
+**No** se puede todavía:
+
+- `HEATMAP_GPU`: el shader no existe;
+- `MENU_AVANZADO`: falta la auditoría;
+- `VITE_ENABLE_*`: dependen de la infraestructura de cada sitio.
+
+## Unity y CAD de alto riesgo: ¿se reactivan?
+
+Estado: las dos están **apagadas y fuera del calendario**; el código se conserva (no se borra nada).
+
+### Unity (`VITE_MEDICAL_3D_UNITY_EXTERNAL_VIEWER`, `_LOCAL_BUILD`, `_WEBGL_URL`)
+
+**Qué aportaría hoy, con lo ya hecho:** poco. Babylon 9 ya da la vista 3D del búnker y del cuarto, carga glTF/GLB
+(equipos, escaneos LiDAR, modelos genéricos), IFC y STEP; Sionna da el trazado de rayos RF y el FDTD la onda completa.
+Unity sumaría:
+
+- render fotorrealista (HDRP) — pero en WebGL ese pipeline no está disponible y el build pesa decenas de MB;
+- una app nativa o de realidad virtual (Quest) para **capacitación** del personal (recorrido del cuarto de I-131 con
+  la tasa de dosis en cada punto). Babylon también hace WebXR en el navegador, sin otra cadena de herramientas.
+
+**Recomendación:** no reactivar en la web. Mantenerla congelada y decidir en un **punto de revisión el 01-03-2027**
+si se quiere capacitación inmersiva; si sí, primero un piloto **WebXR con Babylon** (dos a tres semanas, reutiliza la
+escena y los modelos actuales) y sólo si eso no alcanza, Unity como app aparte (no como visor dentro de RadShield).
+Nivel: opinión de expertos.
+
+### CAD de alto riesgo (`VITE_CANVAS_HIGH_RISK_CAD`, `VITE_CANVAS_EVENT_CONTROLLER_V2`)
+
+**Qué es:** el renderer profundo del lienzo (F621–F695: teselas, hit-test, controlador de eventos v2) tomando el
+control de la selección y del arrastre que hoy tiene `useCanvas`. Hoy está en modo «dry-run» con escrituras bloqueadas.
+
+**Qué aportaría:** fluidez y precisión de edición en **planos DXF/DWG reales y grandes** (hospitales completos),
+selección y arrastre fiables, y una base para pasar del IFC/escaneo al plano 2D. No toca Babylon, glTF, Sionna ni el
+FDTD, pero sí el núcleo del lienzo, por eso es de alto riesgo: un error moverá barreras o fuentes del plano.
+
+**Recomendación: sí se reactiva, por fases, después de la limpieza (etapa 6):**
+
+| Fase | Fecha | Qué | Criterio para seguir |
+|---|---|---|---|
+| A | staging-cad (`.env.staging-cad.example`, despliegue aparte) **01-02-2027** | sólo selección bajo `canvasHighRiskCad` | paridad de selección con `useCanvas` en los E2E F686–F695 y en 3 planos reales |
+| B | **01-03-2027** | arrastre y confirmación con `canvasEventControllerV2` | los E2E F540–F555 (ghost drag/commit) en verde y la prueba de oro de «Guíame» intacta |
+| C | producción **no antes del 05-04-2027** | ambas banderas | cuatro semanas en staging-cad sin incidencias y autorización por número de PR |
+
+Base de las fechas: después de la etapa 6 (22-01-2027) el lienzo queda sin banderas históricas; cada fase tiene un mes
+de uso porque toca la geometría del plano. Nivel: opinión de expertos.

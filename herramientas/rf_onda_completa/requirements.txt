@@ -1,0 +1,4 @@
+# FDTD propio de juntas (fdtd_juntas.py, fdtd3d_abertura.py)
+numpy>=1.26
+pytest>=8
+# GPU NVIDIA opcional (--gpu): elegir la rueda de su CUDA, p. ej. cupy-cuda12x

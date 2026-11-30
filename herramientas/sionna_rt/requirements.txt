@@ -1,0 +1,4 @@
+# Sionna RT (NVIDIA, Apache-2.0) para herramientas/sionna_rt/escena_cuarto.py — verificado el 29-11-2026.
+sionna-rt==2.2.0
+# trae mitsuba==3.9.1 y drjit==1.5.0 (ruedas para Windows x64, Linux x64/arm64 y macOS arm64)
+pytest>=8

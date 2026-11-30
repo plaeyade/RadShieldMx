@@ -24,6 +24,10 @@ El build de producción (`npm run build`, GitHub Pages) no lee `.env.staging` y 
 
 ## 3. Calendario por etapas
 
+> **29-11-2026:** el propietario autorizó el calendario adelantado v2; la versión vigente (2.1) está en
+> [BANDERAS.md](BANDERAS.md#calendario-adelantado-v2--autorizado-por-el-propietario-el-29-11-2026-versión-21-adelantada).
+> Las fechas de esta sección se conservan como historial.
+
 Cada etapa es un PR propio que cambia **sólo** sus líneas de `.env.staging` y la prueba
 `stagingBanderas.test.ts`. El propietario lo autoriza por número. El paso a producción cambia el valor por
 omisión en `src/lib/featureFlags.ts`, como hizo #79 con Babylon.

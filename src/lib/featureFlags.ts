@@ -135,6 +135,22 @@ export const MAPA_RF_3D: boolean = import.meta.env.VITE_MAPA_RF_3D === 'true';
  */
 export const ELECTRONICA_TID_3D: boolean = import.meta.env.VITE_ELECTRONICA_TID_3D === 'true';
 
+/**
+ * Fuga de RF por juntas y puertas del cuarto plomado con onda completa (docs/RF-ONDA-COMPLETA-JUNTAS.md): tabla FDTD 2D
+ * precalculada (herramientas/rf_onda_completa) de rendijas, traslapes y pasacables que el Mapa RF 3D suma como fuentes
+ * locales, y pérdida equivalente por muro frente al tope de fuga supuesto. Requiere `MAPA_RF_3D`. `false` por omisión:
+ * el diálogo queda exactamente como antes.
+ */
+export const RF_JUNTAS_FDTD: boolean = import.meta.env.VITE_RF_JUNTAS_FDTD === 'true';
+
+/**
+ * Puente con Sionna RT y mediciones del protocolo (docs/RF-SIONNA-RT.md, docs/RF-PROTOCOLO-MEDICION.md): exportar la
+ * escena para el trazado de rayos, importar y comparar su malla (o la de otra herramienta) con el modelo multi-pared, e
+ * importar el CSV del protocolo de medición (puntos, repeticiones, puerta) hacia la fusión. Requiere `MAPA_RF_3D`.
+ * `false` por omisión.
+ */
+export const RF_SIONNA_MEDICIONES: boolean = import.meta.env.VITE_RF_SIONNA_MEDICIONES === 'true';
+
 export const NOTA_VISOR_EN_REVISION = 'En revisión: se reactivará con el motor de dosis unificado';
 
 /**
