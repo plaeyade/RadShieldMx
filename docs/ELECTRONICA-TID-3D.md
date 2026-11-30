@@ -112,6 +112,10 @@ compara con el umbral y el margen de ese servicio. Si la capa no está activa, e
    - Uno de control en el pasillo, junto al AP.
    - Uno de fondo fuera de la zona controlada.
    - Opcional: un dosímetro electrónico de lectura directa en el monitor, para ver el perfil temporal y comprobar T_ef.
+   - **Cámara de ionización calibrada del sitio** (el Dr. confirma que hay una en cada sitio): el día de cada alta, medir
+     la tasa a 1 m del paciente y junto a cada equipo (monitor, cámara, bomba, TV). Da la tasa inicial sin esperar al
+     laboratorio y calibra Γ·A·f_cuerpo; los OSL dan la dosis integrada. El mismo procedimiento sirve para las demás
+     salas: ver [ELECTRONICA-SALAS.md](ELECTRONICA-SALAS.md) §6.
 2. **Periodo.** Un trimestre, o 25 pacientes. Se anota por paciente: actividad, horas de estancia y posición de la
    cama (y si se movió el equipo).
 3. **Lectura.** Por el laboratorio de dosimetría acreditado que ya lee los dosímetros del personal. Se resta el fondo.

@@ -8,11 +8,12 @@ Corridas que no caben en el navegador ni en las pruebas automáticas y se hacen 
 | Id | Corrida | Estado | Celdas / memoria | Tiempo estimado | Autorizada |
 |---|---|---|---|---|---|
 | C-00 | Tabla de juntas 2D (30 geometrías × 2 polarizaciones) | **hecha** (#89) | 10–20 mil por caso | 15–30 s en la PC | sí |
-| C-01a | **Cuarto completo 3D, 2.44 GHz, λ/10, gateway BLE / AP dentro del cuarto**, juntas cerradas | **en cola** | 58 M celdas de 12.3 mm, ≈ 3.4 GB | ≈ 5–10 min GPU (tope ≈ 15 min); ≈ 4–8 h CPU | **sí (29-11-2026)** |
-| C-01b | Igual, AP del pasillo (Wi-Fi 2.4 GHz) con las juntas **ensanchadas a una celda** (cota superior) | en cola, opcional | 68 M celdas, ≈ 4.0 GB | ≈ 6–12 min GPU | sí (va con C-01) |
+| C-01a | **Cuarto completo 3D, 2.44 GHz, λ/10, gateway BLE / AP dentro del cuarto**, juntas cerradas | **en cola: después de medir** (decisión del Dr., 29-11-2026; ≈ 07–11-12, tras la medición de Toluca del 03–04-12) | 58 M celdas de 12.3 mm, ≈ 3.4 GB | ≈ 5–10 min GPU (tope ≈ 15 min); ≈ 4–8 h CPU | **sí (29-11-2026)** |
+| C-01b | Igual, AP del pasillo (Wi-Fi 2.4 GHz) con las juntas **ensanchadas a una celda** (cota superior) | en cola, opcional, después de medir | 68 M celdas, ≈ 4.0 GB | ≈ 6–12 min GPU | sí (va con C-01) |
 | C-02 | Sionna RT de la escena real del sitio | pendiente de instalar Sionna en la PC | — | segundos en GPU | sí (#89) |
-| C-03 | Cuarto completo 3D a **5 GHz, λ/10** | **no propuesta**; sólo si C-01 falla (§3) | 435 M celdas, ≈ 25 GB | ≈ 1–2 h en una GPU de ≥ 32 GB | decide el Dr. |
+| C-03 | Cuarto completo 3D a **5 GHz, λ/10** | **opción futura** (registrada el 29-11-2026): sólo si C-01 y la medición fallan el criterio (§3) | 435 M celdas, ≈ 25 GB | ≈ 1–2 h en una GPU de ≥ 32 GB | decide el Dr. |
 | C-04 | Cuarto completo 3D a **5 GHz, λ/20** | **no recomendada** (§3) | 3 260 M celdas, ≈ 190 GB | no cabe en ninguna GPU de PC | decide el Dr. |
+| C-05 | **IFC / STEP → GLB fuera de línea** (camino oficial del modo «Real»; la CSP no se abre) | **listo para usar**: `herramientas\modelos_a_glb\convertir_a_glb.ps1` | — | segundos a minutos en CPU | sí (29-11-2026); ver [IFC-A-GLB.md](IFC-A-GLB.md) |
 
 Las cifras de celdas y memoria salen de `fdtd3d_cuarto.py --estimar` con la escena de ejemplo (cuarto de 4 × 4.5 × 3 m
 más 0.3 m de margen, losas y capa absorbente de 16 celdas). El tiempo de GPU supone ≈ 2 000 M celdas·paso/s con CuPy
@@ -80,7 +81,7 @@ gateway si el receptor no se mueve.
 
 **Recomendación:**
 
-- Correr **C-01** (autorizada) y medir en Toluca.
+- **Primero medir** en Toluca (03–04-12) y **después** correr **C-01** (autorizada), para compararlos el mismo día.
 - Si C-01 y la medición coinciden con los modelos rápidos (criterio de §1), **no correr nada a 5 GHz**.
 - Si C-01 falla el criterio, el siguiente paso sería **C-03 (5 GHz a λ/10)**, no λ/20: 435 M celdas y ≈ 25 GB, que
   caben en una GPU de 32–48 GB (o una GPU rentada por horas).

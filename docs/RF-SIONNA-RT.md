@@ -108,6 +108,52 @@ Tiempos esperados en la PC (23 núcleos y GPU NVIDIA):
 | CPU de 23 núcleos | ≈ 1 min en total |
 | Un piso completo del hospital (≈ 50 × 30 m, celda 0.25 m) | minutos en GPU |
 
+### 4.1 Revisión del 29-11-2026 y script de un paso (PC del Dr.: Windows, RTX 5090 Laptop de 24 GB)
+
+Revisión de las instrucciones anteriores:
+
+- **Siguen vigentes.** `sionna-rt` 2.2.0 trae ruedas `win_amd64` de Mitsuba 3.9.1 y Dr.Jit 1.5.0. No hace falta el CUDA
+  Toolkit.
+- **RTX 5090 (Blackwell):** necesita un controlador NVIDIA de la rama **R570 o posterior**. El script lo comprueba con
+  `nvidia-smi` y avisa si es más viejo; con un controlador viejo, Sionna cae a la CPU.
+- **24 GB de VRAM sobran** para el cuarto (MB) y para un piso completo (cientos de MB con 10⁷ rayos).
+- Faltaba exportar la **malla geométrica** de la escena. `escena_cuarto.py` ahora acepta `--exportar-escena CARPETA`, que
+  guarda `escena.xml` de Mitsuba y un PLY por muro y losa, con sus radio-materiales, en una carpeta por servicio. También
+  acepta `--solo-exportar`, que no necesita Sionna ni GPU y tiene su prueba.
+
+El script `herramientas\sionna_rt\instalar_y_correr_sionna.ps1` hace, en orden:
+
+1. Instala Python 3.12 con winget si no está.
+2. Comprueba la GPU y el controlador.
+3. Crea `.venv-rf` e instala Sionna y las dependencias.
+4. Muestra las variantes de Mitsuba: debe aparecer `cuda_ad_mono_polarized`.
+5. Corre las pruebas locales.
+6. Corre la escena del cuarto.
+
+Exporta:
+
+- la **malla de niveles** (`*_malla.csv`), para «Malla externa (CSV)» del panel;
+- la **malla geométrica** (`*_escena\<servicio>\escena.xml` + PLY).
+
+**Comando exacto** (PowerShell 5.1, con el repositorio en `C:\GAMMA\RadShieldMx`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\GAMMA\RadShieldMx\herramientas\sionna_rt\instalar_y_correr_sionna.ps1
+```
+
+Variantes:
+
+```powershell
+# con difracción en cuñas
+powershell -ExecutionPolicy Bypass -File C:\GAMMA\RadShieldMx\herramientas\sionna_rt\instalar_y_correr_sionna.ps1 -Difraccion
+# con la escena exportada del diálogo
+powershell -ExecutionPolicy Bypass -File C:\GAMMA\RadShieldMx\herramientas\sionna_rt\instalar_y_correr_sionna.ps1 -Escena C:\RadShield\escena_toluca.json
+# sólo instalar y probar
+powershell -ExecutionPolicy Bypass -File C:\GAMMA\RadShieldMx\herramientas\sionna_rt\instalar_y_correr_sionna.ps1 -SoloInstalar
+```
+
+Los resultados quedan en `Documents\RadShield\sionna\` (`-Salida` lo cambia).
+
 ## 5. Pendiente
 
 - Escena real: muros del plano de cada sitio, o del IFC o el escaneo cuando lleguen.

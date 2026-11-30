@@ -53,3 +53,13 @@ def test_sionna_dentro_del_cuarto_plomado_no_llegan_rayos(tmp_path):
     fuera = [float(f[3]) for f in filas if float(f[1]) > hu['y1'] + 0.3]
     assert dentro and all(v <= -199 for v in dentro)  # sin juntas, el plomo no deja pasar nada
     assert fuera and max(fuera) > -60                 # en el pasillo, el AP se ve
+
+
+def test_exportar_escena_sin_sionna(tmp_path):
+    """--solo-exportar escribe la malla geométrica (XML + PLY) por servicio sin importar Sionna."""
+    import escena_cuarto as ec
+    ejemplo = os.path.join(os.path.dirname(__file__), '..', 'ejemplo_cuarto_i131.json')
+    assert ec.main([ejemplo, '--exportar-escena', str(tmp_path), '--solo-exportar', '--servicios', 'ble']) == 0
+    xml = tmp_path / 'ble' / 'escena.xml'
+    assert xml.exists()
+    assert len(list((tmp_path / 'ble').glob('*.ply'))) >= 4

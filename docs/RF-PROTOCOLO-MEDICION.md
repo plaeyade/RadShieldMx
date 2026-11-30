@@ -18,6 +18,54 @@ importador está detrás de la bandera **`VITE_RF_SIONNA_MEDICIONES`** (apagada 
 Los niveles de teléfonos y SDR son relativos (±3–6 dB entre equipos). Para comparar con el modelo usar **un solo
 equipo** por servicio, y anotar su modelo en la columna `equipo`.
 
+### 1.1 Fase 1: mínimo gratuito (aprobada el 29-11-2026)
+
+- **Señal:**
+  - teléfonos Android con NetMonster o Network Cell Info Lite (celular), WiFiAnalyzer (Wi-Fi) y nRF Connect (BLE);
+  - una baliza BLE, o un segundo teléfono como emisor.
+- **Juntas y referencias:**
+  - juego de galgas;
+  - cinta métrica y la plantilla de malla del panel.
+- **Dosis:** la **cámara de ionización calibrada** que ya hay en cada sitio (lo confirmó el Dr.). En la misma visita
+  calibra las fuentes del mapa de electrónica (docs/ELECTRONICA-SALAS.md §6). No hace falta comprar nada.
+
+Los niveles son relativos (±3–6 dB entre teléfonos). Sirven para validar el mapa como «guía».
+
+### 1.2 Fase 2: de pago (opciones concretas; decide el Dr.)
+
+Precios consultados el 29-11-2026 en la tienda indicada, en USD salvo que se diga otra cosa. No incluyen envío ni
+impuestos de importación.
+
+**Compatibilidad con el importador de #89** (`medicionesProtocolo.ts`):
+
+- Los analizadores exportan **barridos** (frecuencia, nivel).
+- `herramientas/mediciones/espectro_a_protocolo.py` los convierte a las columnas exactas del protocolo, con el pico o la
+  potencia de canal de la banda del servicio. Tiene prueba en `herramientas/mediciones/pruebas`.
+
+| Tipo | Equipo | Precio | Cubre | Exporta | Importador #89 |
+|---|---|---|---|---|---|
+| Analizador portátil económico | **tinySA Ultra+ ZS-407** | ≈ 178 (AliExpress, según cnx-software, 12-2025) | 100 kHz–7.3 GHz: WMTS, celular, BLE, Wi-Fi 2.4/5/6 | barrido por USB (tinySA-App, CSV) | **sí, con el convertidor** |
+| Analizador portátil económico | tinySA Ultra ZS-405 | ≈ 139 (AliExpress) / 261 (Amazon) | hasta 5.3 GHz: **no** cubre todo Wi-Fi 5 GHz | igual | sí, con el convertidor |
+| Analizador portátil | **RF Explorer 6G Combo** | 609.95 AUD con IVA (Core Electronics) | 15–2 700 MHz y 4 850–6 100 MHz | CSV desde RF Explorer for Windows, con guardado periódico | **sí, con el convertidor** |
+| Analizador profesional (nivel absoluto calibrado) | **R&S Spectrum Rider FPH** | 6 655 (2 GHz) · 10 775 (FPH.06, 6 GHz) · 13 260 (FPH-8G) (TEquipment) | 5 kHz hasta 2, 6 u 8 GHz | CSV con R&S InstrumentView | sí, con el convertidor |
+| Analizador profesional | Anritsu Field Master MS2090A, Keysight FieldFox N9912C | sólo por cotización (no hay precio público) | hasta 9–54 GHz | CSV | sí, con el convertidor |
+| Encuesta Wi-Fi profesional | **Ekahau Sidekick 2** (+ licencia de Ekahau AI Pro, aparte) | 5 172.94 (Staples) | Wi-Fi 2.4/5/6 GHz y espectro | informes y CSV de la encuesta | parcial: hay que mapear las columnas (BSSID, RSSI, x, y); comprobar con un archivo real |
+| Probador Wi-Fi | NetAlly AirCheck G3 Pro | 4 105.19 (Staples) | Wi-Fi 6 | listas por punto (Link-Live) | parcial: anotar el `punto_id` |
+| Celular dedicado | Siretta SNYPER-LTE+ (USA) | sin precio público hoy (la versión EU está descontinuada) | LTE B71/12/13/14/5/4/66/2 | CSV y HTML | sí (RSRP por celda), **pero no tiene B7 ni B28**, que usan Telcel, AT&T y Altán: no se recomienda para México |
+| Celular (app) | G-NetTrack Pro (Android) | precio en Google Play (no verificado hoy) | celular por operador, modo interior sobre el plano | CSV/KML | sí (columnas con alias) |
+| BLE | Nordic nRF52840 Dongle + nRF Sniffer + Wireshark | precio en distribuidores (no verificado hoy) | BLE, RSSI por paquete | CSV de Wireshark | sí, agregando `punto_id`, x, y, z |
+
+**Recomendación para la fase 2** (opinión de expertos):
+
+1. **Un tinySA Ultra+ ZS-407 por sitio** (≈ 180 USD) con su sonda de campo cercano. Cubre todos los servicios del mapa,
+   con un solo equipo, y busca las fugas por juntas.
+2. Si se quiere un segundo equipo con software de registro maduro: **RF Explorer 6G Combo**.
+3. **Sólo si hace falta un nivel absoluto trazable** (informe formal o disputa con el proveedor): **R&S FPH**, uno para
+   toda la red, con calibración vigente.
+4. El celular se sigue midiendo con **teléfonos Android** (RSRP por operador). Los medidores dedicados no traen las
+   bandas de México.
+5. Ekahau o AirCheck sólo si GAMMA va a diseñar el Wi-Fi de varios sitios; para validar el mapa no hacen falta.
+
 ## 2. Malla de puntos
 
 - **Retícula de 1 m** en el cuarto, a 0.5 m de los muros, a **dos alturas**: 1.0 m (torso del paciente en la cama) y

@@ -37,8 +37,9 @@ alternativa es exportar ese archivo a GLB.
 avisa. El código está probado con la CSP desactivada: un IFC de prueba da 1 malla y el STEP de prueba, 18. Hay dos
 salidas:
 
-1. **Recomendada:** convertir el IFC o el STEP a GLB fuera de línea y usar la ruta glTF, que funciona con la CSP
-   actual.
+1. **Camino OFICIAL (decisión del 29-11-2026):** convertir el IFC o el STEP a GLB fuera de línea y usar la ruta glTF,
+   que funciona con la CSP actual. Script de un paso para PowerShell 5.1:
+   `herramientas\modelos_a_glb\convertir_a_glb.ps1` (IfcConvert, FreeCAD y Blender); ver [IFC-A-GLB.md](IFC-A-GLB.md).
    - IFC: `IfcConvert cuarto.ifc cuarto.glb`, de IfcOpenShell (LGPL), o Blender + Bonsai.
    - STEP: FreeCAD (Archivo → Exportar → glTF), o CAD Assistant de Open Cascade (gratuito).
 2. Agregar `'unsafe-eval'` a `script-src`. **Requiere autorización del propietario**, porque debilita la CSP de toda
