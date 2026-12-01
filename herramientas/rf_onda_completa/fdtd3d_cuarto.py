@@ -371,6 +371,10 @@ def estimar(dom: Dominio, f_hz: float, mceldas_s_cpu: float = 35.0, mceldas_s_gp
 
 
 def main(argv=None):
+    # En Windows, con la salida redirigida, Python usa cp1252 y no puede imprimir «σ» ni «λ».
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, 'reconfigure'):
+            flujo.reconfigure(encoding='utf-8', errors='replace')
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('escena', help='JSON de escena RadShield (el mismo de Sionna)')
     ap.add_argument('--f-ghz', type=float, default=2.44)

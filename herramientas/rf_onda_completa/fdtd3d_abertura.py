@@ -124,6 +124,10 @@ def area_transmision(a_mm, b_mm, t_mm, f_hz, dx=None, gpu=False):
 
 
 def main(argv=None):
+    # En Windows, con la salida redirigida, Python usa cp1252 y no puede imprimir «σ» ni «λ».
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, 'reconfigure'):
+            flujo.reconfigure(encoding='utf-8', errors='replace')
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--a', type=float, required=True, help='lado de la abertura en y, paralelo a E (mm)')
     ap.add_argument('--b', type=float, required=True, help='lado en z (mm)')
