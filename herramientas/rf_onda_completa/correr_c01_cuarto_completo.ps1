@@ -29,6 +29,14 @@ $py = Join-Path $Venv 'Scripts\python.exe'
 New-Item -ItemType Directory -Force $Salida | Out-Null
 $inicio = Get-Date
 
+# En PowerShell 5.1, con ErrorActionPreference = 'Stop', cualquier línea que Python escriba en stderr y pase por 2>&1
+# detiene el guion (p. ej. el aviso de CuPy «CUDA path could not be detected», 01-12-2026). Desde aquí los errores se
+# deciden por el código de salida de Python.
+$ErrorActionPreference = 'Continue'
+function Comprobar([string]$paso) {
+  if ($LASTEXITCODE -ne 0) { Write-Host "FALLO en ${paso} (código ${LASTEXITCODE}); revisa el .log en ${Salida}"; exit $LASTEXITCODE }
+}
+
 # 2) Estimación (celdas, memoria, tiempo).
 & $py $script $Escena --estimar
 & $py $script $Escena --estimar --modo pasillo --servicio wifi24
@@ -36,10 +44,12 @@ if ($SoloEstimar) { return }
 
 # 3) C-01a: gateway/AP DENTRO del cuarto (BLE 2.44 GHz, 0 dBm), juntas cerradas. Resultado directo.
 & $py $script $Escena --gpu --servicio ble --pire 0 --salida (Join-Path $Salida 'c01a_interior_ble') 2>&1 | Tee-Object -FilePath (Join-Path $Salida 'c01a.log')
+Comprobar 'C-01A'
 
 # 4) C-01b: AP del pasillo (Wi-Fi 2.4 GHz de la escena), juntas ensanchadas a una celda: COTA SUPERIOR de lo que entra.
 if (-not $SinPasillo) {
   & $py $script $Escena --gpu --modo pasillo --servicio wifi24 --salida (Join-Path $Salida 'c01b_pasillo_wifi24') 2>&1 | Tee-Object -FilePath (Join-Path $Salida 'c01b.log')
+  Comprobar 'C-01B'
 }
 
 $min = [math]::Round(((Get-Date) - $inicio).TotalMinutes, 1)
