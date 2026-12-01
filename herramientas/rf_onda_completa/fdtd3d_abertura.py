@@ -18,6 +18,7 @@ difracta la abertura sí se absorbe), CPML en x, PEC en escalera, fuente de lám
 from __future__ import annotations
 
 import argparse
+import sys
 import math
 import time
 
