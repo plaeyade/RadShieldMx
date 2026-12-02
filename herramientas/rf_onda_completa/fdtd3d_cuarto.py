@@ -391,6 +391,9 @@ def main(argv=None):
     ap.add_argument('--tol', type=float, default=1e-5, help='criterio de paro: energía restante / pico (1e-5 → error de la DFT < 0.1 dB)')
     ap.add_argument('--estimar', action='store_true', help='sólo celdas, memoria y tiempo')
     ap.add_argument('--salida', default='fdtd_cuarto')
+    ap.add_argument('--caja', help='x0,y0,x1,y1 (m, plano): calcula sólo ese recorte con la celda completa (p. ej. puerta + '
+                                   'pasillo a 5.5 GHz, que no cabe entero en 24 GB). Lo que queda fuera no refleja: '
+                                   'aproximación, se anota en el resumen')
     a = ap.parse_args(argv)
     escena = json.load(open(a.escena, encoding='utf-8'))
     f = a.f_ghz * 1e9
@@ -407,12 +410,17 @@ def main(argv=None):
         exyz = ((bx0 + bx1) / 2, (by0 + by1) / 2, float(escena.get('techo_m', 3.0)) - 0.3)
     pire = a.pire if a.pire is not None else (em['pire_dBm'] if em else 0.0)
     pac = tuple(float(v) for v in a.paciente.split(',')) if a.paciente else None
-    est = estimar(construir_dominio(escena, f, dx, a.modo, exyz, solo_forma=True), f)
+    caja = tuple(float(v) for v in a.caja.split(',')) if a.caja else None
+    if caja is not None and (len(caja) != 4 or caja[0] >= caja[2] or caja[1] >= caja[3]):
+        sys.exit('--caja espera x0,y0,x1,y1 con x0 < x1 e y0 < y1')
+    est = estimar(construir_dominio(escena, f, dx, a.modo, exyz, caja=caja, solo_forma=True), f)
     print(f"dominio {est['forma']} = {est['celdas'] / 1e6:.1f} M celdas de {est['dx_mm']:.1f} mm, ~{est['memoria_GB']:.1f} GB; "
           f"~{est['pasos_tipicos']} pasos típicos (tope {est['pasos_max']}); ~{est['min_cpu']:.0f} min CPU (numpy), ~{est['min_gpu']:.1f} min GPU")
     if a.estimar:
         return est
-    dom = construir_dominio(escena, f, dx, a.modo, exyz, paciente=pac)
+    dom = construir_dominio(escena, f, dx, a.modo, exyz, paciente=pac, caja=caja)
+    if caja is not None:
+        dom.notas.append(f'recorte {caja} m: fuera del recorte no hay paredes ni reflexiones (aproximación)')
     for nota in dom.notas:
         print('  ' + nota)
     malla = escena['malla']
