@@ -121,6 +121,22 @@ está en §5.1.
 6. Recomendado: **Settings → Build → Branch control** → **Preview branch: None**. Así sólo se publica `main`.
 7. Opcional: restringe el acceso con **Zero Trust → Access → Applications** (correo del propietario).
 
+#### 5.0 Estado al 02-12-2026: Workers con activos estáticos (vía vigente)
+
+En la cuenta existen dos **Workers** conectados a GitHub (`radshieldmx` y `radshieldmx-staging`), no proyectos
+Pages. Sus builds de `main` compilaban bien, pero `npx wrangler deploy` fallaba: «The detected framework ("Hono")
+cannot be automatically configured» (no había configuración de Wrangler). Desde este cambio el repositorio trae
+`wrangler.jsonc`: un Worker **sólo de activos estáticos** (`dist/`, SPA, sin código de servidor) con el entorno
+`staging`. No hace falta borrar nada ni crear un proyecto Pages.
+
+| Worker | Build command | Deploy command | Sitio |
+|---|---|---|---|
+| `radshieldmx-staging` | `npm run build:staging` | `npx wrangler deploy --env staging` | `radshieldmx-staging.<subdominio>.workers.dev` (noindex) |
+| `radshieldmx` | `npm run build` | `npx wrangler deploy` | copia de producción; la producción pública sigue en GitHub Pages |
+
+Root directory `/`; sin `VITE_BASE_PATH`. Comprobado con `wrangler deploy --dry-run` (4.170.0) en los dos entornos.
+La guía de Pages de abajo se conserva como alternativa.
+
 #### 5.1 Por qué falló el primer intento (diagnóstico del 28-11-2026)
 
 Desde aquí no se ve la cuenta de Cloudflare. El diagnóstico sale del repositorio y de la API de GitHub:

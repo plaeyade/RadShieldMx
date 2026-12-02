@@ -1,0 +1,24 @@
+// Cloudflare Workers con activos estáticos (Workers Builds conectado a GitHub).
+// Producción pública: GitHub Pages (sin cambio). Estos Workers sirven el mismo build de Vite sin
+// código de servidor: sólo `dist/` como sitio de una página (SPA).
+//   Worker «radshieldmx»          build: npm run build          deploy: npx wrangler deploy
+//   Worker «radshieldmx-staging»  build: npm run build:staging  deploy: npx wrangler deploy --env staging
+// Sin VITE_BASE_PATH: se sirve en la raíz y la base «./» de vite.config.ts funciona (docs/STAGING.md §5).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "radshieldmx",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "env": {
+    "staging": {
+      "name": "radshieldmx-staging",
+      "assets": {
+        "directory": "./dist",
+        "not_found_handling": "single-page-application"
+      }
+    }
+  }
+}
