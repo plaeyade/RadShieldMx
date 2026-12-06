@@ -145,3 +145,14 @@ export function fuentesDelInstante(e: EstadoBiocinetico, pos: PosicionesCuarto, 
   if (pos.tanque) lista.push(f(pos.tanque.x, pos.tanque.y, enTanque));
   return lista.filter((s) => s.activity_GBq > 0);
 }
+
+/**
+ * Horizonte de la simulación (decisión del propietario, 06-12-2026): 7 días post-I-131 por omisión; 15 o 30
+ * días SÓLO en casos especiales (lactancia, falla renal en diálisis, pediátricos), donde la eliminación es
+ * más lenta o el contacto cercano pesa más.
+ */
+export type CasoEspecial = 'lactancia' | 'dialisis' | 'pediatrico';
+
+export function horizonteDias(caso?: CasoEspecial | null, largo: 15 | 30 = 15): number {
+  return caso ? largo : 7;
+}

@@ -31,3 +31,12 @@ describe('biocinética del I-131 (tarea 125)', () => {
     expect(suma).toBeCloseTo(enCuerpo(e) + e.orina + e.heces, 6);
   });
 });
+
+import { horizonteDias } from './biocineticaYodo';
+describe('horizonte de simulación', () => {
+  it('7 días por omisión; 15 o 30 sólo en casos especiales', () => {
+    expect(horizonteDias()).toBe(7);
+    expect(horizonteDias('dialisis')).toBe(15);
+    expect(horizonteDias('lactancia', 30)).toBe(30);
+  });
+});
