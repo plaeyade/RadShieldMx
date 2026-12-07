@@ -30,6 +30,13 @@ describe('biocinética del I-131 (tarea 125)', () => {
     const suma = f.reduce((s, x) => s + x.activity_GBq * 1000, 0);
     expect(suma).toBeCloseTo(enCuerpo(e) + e.orina + e.heces, 6);
   });
+  it('sin tanque, lo descargado al drenaje municipal sale del cuarto (sólo queda el residuo del sanitario)', () => {
+    const e = tray[48];
+    const pos = { cuello: { x: 1, y: 2 }, abdomen: { x: 1, y: 2.4 }, pelvis: { x: 1, y: 2.7 }, sanitario: { x: 3, y: 4 }, tanque: null };
+    const f = fuentesDelInstante(e, pos, 0.9);
+    const enSanitario = f.find((s) => s.x === 3 && s.y === 4)!.activity_GBq * 1000;
+    expect(enSanitario).toBeCloseTo(0.1 * (e.orina + e.heces), 6);
+  });
 });
 
 import { horizonteDias } from './biocineticaYodo';

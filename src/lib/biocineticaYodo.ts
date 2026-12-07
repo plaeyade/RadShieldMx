@@ -130,19 +130,22 @@ export interface PosicionesCuarto {
 /**
  * Fuentes puntuales del instante para la malla de dosis: tiroides (cuello), sangre+estómago+orgánico
  * (abdomen), vejiga+colon (pelvis), excretas (sanitario) y, si hay tanque, la fracción ya descargada.
- * `fraccionEnTanque`: parte de lo excretado que ya bajó del sanitario al tanque (0–1; por omisión 0.9).
+ * `fraccionEnTanque`: parte de lo excretado que ya bajó del sanitario (0–1; por omisión 0.9): va al tanque o,
+ * sin tanque (drenaje municipal), sale del cuarto.
  */
 export function fuentesDelInstante(e: EstadoBiocinetico, pos: PosicionesCuarto, fraccionEnTanque = 0.9): FuenteMalla[] {
   const f = (x: number, y: number, MBq: number): FuenteMalla => ({ x, y, activity_GBq: MBq / 1000, nuclide: 'I-131', useTime_h: 1 });
   const excretas = e.orina + e.heces;
-  const enTanque = pos.tanque ? excretas * fraccionEnTanque : 0;
+  // Lo que ya bajó del sanitario: al tanque si lo hay; si la descarga es al drenaje municipal, sale del
+  // cuarto (06-12-2026: antes se quedaba TODO en el sanitario y la dosis junto a él crecía sin límite).
+  const descargado = excretas * fraccionEnTanque;
   const lista = [
     f(pos.cuello.x, pos.cuello.y, e.tiroides),
     f(pos.abdomen.x, pos.abdomen.y, e.estomago + e.sangre + e.organico),
     f(pos.pelvis.x, pos.pelvis.y, e.vejiga + e.colon),
-    f(pos.sanitario.x, pos.sanitario.y, excretas - enTanque),
+    f(pos.sanitario.x, pos.sanitario.y, excretas - descargado),
   ];
-  if (pos.tanque) lista.push(f(pos.tanque.x, pos.tanque.y, enTanque));
+  if (pos.tanque) lista.push(f(pos.tanque.x, pos.tanque.y, descargado));
   return lista.filter((s) => s.activity_GBq > 0);
 }
 
