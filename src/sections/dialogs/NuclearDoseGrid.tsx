@@ -18,6 +18,7 @@ import {
   CheckCircle, AlertTriangle, Info
 } from 'lucide-react';
 import { TEXTO_OBJETIVOS_DISENO_EN } from '@/lib/limitesDosis';
+import AnimacionYodoPanel from './AnimacionYodoPanel';
 
 // Fase 8a: los datos de nucleidos y el cálculo por punto están en `lib/mallaNuclear` (Γ por MBq y transmisión de
 // banda ancha de TG-108 a 511 keV). Antes Γ por MBq se multiplicaba por la actividad en GBq (1000× bajo) y la
@@ -306,6 +307,9 @@ export default function NuclearDoseGrid({ open, onClose }: NuclearDoseGridProps)
                 <TabsTrigger value="stats" className="flex-1 text-xs">
                   <BarChart3 className="w-3 h-3 mr-1" /> Statistics
                 </TabsTrigger>
+                <TabsTrigger value="yodo7d" className="flex-1 text-xs">
+                  <Activity className="w-3 h-3 mr-1" /> I-131 · 7 días
+                </TabsTrigger>
                 <TabsTrigger value="info" className="flex-1 text-xs">
                   <Info className="w-3 h-3 mr-1" /> Methodology
                 </TabsTrigger>
@@ -371,6 +375,10 @@ export default function NuclearDoseGrid({ open, onClose }: NuclearDoseGridProps)
                     <Badge className="bg-green-500">{stats.total - stats.exceeds7_5} / {stats.total}</Badge>
                   </div>
                 </div>
+              </TabsContent>
+
+              <TabsContent value="yodo7d" className="mt-4">
+                {activeTab === 'yodo7d' && <AnimacionYodoPanel />}
               </TabsContent>
 
               <TabsContent value="info" className="mt-4">
