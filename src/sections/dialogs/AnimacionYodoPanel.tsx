@@ -1,6 +1,7 @@
 /**
  * Tarea 125: animación de los 7 días posteriores al I-131 en el mapa de dosis del cuarto (ejemplo
- * SINTÉTICO: cuarto de 6 × 6 m, ablación de 3.7 GBq con constantes ilustrativas). Escala de color
+ * SINTÉTICO: cuarto de 6 × 6 m con muros de concreto y puerta plomada, ablación de 3.7 GBq con constantes
+ * ilustrativas; la malla sale 1.5 m del cuarto para ver pasillo y vecinos). Escala de color
  * logarítmica fija para todos los cuadros, así se ve cómo baja la tasa con los días.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -28,15 +29,21 @@ function CuadroCanvas({ a, i, maxLog }: { a: AnimacionYodo; i: number; maxLog: n
     if (!c || !ctx) return;
     const lado = 360;
     c.width = lado; c.height = lado;
-    const { nx, ny, cuarto } = a;
+    const { nx, ny, zona } = a;
     const cw = lado / nx, ch = lado / ny;
     const cuadro = a.cuadros[i];
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       ctx.fillStyle = color(cuadro.tasa[iy * nx + ix], maxLog);
       ctx.fillRect(ix * cw, (ny - 1 - iy) * ch, cw + 0.5, ch + 0.5);
     }
-    const aX = (x: number) => ((x - cuarto.x0) / (cuarto.x1 - cuarto.x0)) * lado;
-    const aY = (y: number) => lado - ((y - cuarto.y0) / (cuarto.y1 - cuarto.y0)) * lado;
+    const aX = (x: number) => ((x - zona.x0) / (zona.x1 - zona.x0)) * lado;
+    const aY = (y: number) => lado - ((y - zona.y0) / (zona.y1 - zona.y0)) * lado;
+    for (const m of a.muros) {
+      const plomo = /plomo|lead|pb/i.test(m.material);
+      ctx.strokeStyle = plomo ? '#6b21a8' : '#334155';
+      ctx.lineWidth = plomo ? 3 : 5;
+      ctx.beginPath(); ctx.moveTo(aX(m.x0), aY(m.y0)); ctx.lineTo(aX(m.x1), aY(m.y1)); ctx.stroke();
+    }
     const p = CUARTO_EJEMPLO.posiciones;
     ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
     ctx.strokeRect(aX(-2.1), aY(1.0), aX(-0.9) - aX(-2.1), aY(-1.0) - aY(1.0)); // cama
@@ -72,7 +79,10 @@ export default function AnimacionYodoPanel() {
     <div className="flex flex-col items-center gap-3">
       <div className="flex items-center gap-2 text-xs">
         <Badge variant="outline">Ejemplo sintético</Badge>
-        <span>I-131 3.7 GBq (ablación) · {a.dias} días · sin muros</span>
+        <span>
+          I-131 3.7 GBq (ablación) · {a.dias} días · muros de concreto 150 mm y puerta con 3 mm de Pb
+          {a.muroSinDatos ? ' · algún muro sin datos de banda ancha (tratado como transparente)' : ''}
+        </span>
       </div>
       <CuadroCanvas a={a} i={i} maxLog={maxLog} />
       <div className="w-full flex items-center gap-2">
@@ -93,7 +103,8 @@ export default function AnimacionYodoPanel() {
         ))}
       </div>
       <p className="text-[10px] text-slate-500">
-        Escala logarítmica fija de {T_MIN} a {(10 ** maxLog).toFixed(0)} μSv/h. Constantes biocinéticas ilustrativas
+        Escala logarítmica fija de {T_MIN} a {(10 ** maxLog).toFixed(0)} μSv/h. Muros con transmisión de banda ancha
+        (Archer, JACMP 2025) y espesor normal, sin corrección por oblicuidad (conservador). Constantes biocinéticas ilustrativas
         [POR VERIFICAR, ICRP 128/137]; para un paciente real la captación y la vida media vienen del rastreo.
         Investigación; no sustituye la memoria analítica firmada.
       </p>
