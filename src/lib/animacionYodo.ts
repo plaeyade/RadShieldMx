@@ -3,8 +3,9 @@
  * dosis del cuarto. Cada cuadro = la malla de tasa de dosis (μSv/h) con las fuentes del instante
  * (paciente que decae y se vacía, excretas en sanitario y tanque) + la dosis acumulada en puntos de interés.
  *
- * Sin blindaje: `calculateDoseAtPoint` sólo atenúa 511 keV (PET); para I-131 las barreras se ignoran y la
- * malla es la cota superior sin muros. Fuentes puntuales (ley del inverso del cuadrado; < 0.1 m se omite).
+ * Sin muros en la animación: se llama a `calculateDoseAtPoint` sin barreras, así que la malla es la cota
+ * superior. Desde el 08-12-2026 la malla ya acredita barreras de plomo, concreto y acero para I-131
+ * (`transmisionTerapia.ts`, Archer, JACMP 2025); falta pasar los muros del cuarto a la animación. Fuentes puntuales (ley del inverso del cuadrado; < 0.1 m se omite).
  * Investigación; no sustituye la memoria analítica firmada.
  */
 import { calculateDoseAtPoint } from './mallaNuclear';

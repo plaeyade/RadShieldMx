@@ -4,11 +4,13 @@
  * Antes: Γ (en μSv·m²/(MBq·h)) multiplicado por la actividad en GBq rotulado «μSv/h» (1000× bajo) y atenuación
  * «espesor_mm/10 TVL» o un número de TVL fijo por barrera. Ahora: H = Γ·A[MBq]/d² (μSv/h) y, para emisores de
  * 511 keV (F-18, Ga-68), la transmisión de banda ancha de AAPM TG-108 Tabla V (`transmisionPET`) en plomo, concreto o
- * hierro. Para los demás nucleidos no hay aquí datos de banda ancha validados: la barrera NO se acredita (conservador)
- * y `sinDatosBandaAncha` lo indica.
+ * hierro. Desde el 08-12-2026, I-131, Lu-177 y Tc-99m usan la transmisión de banda ancha de Archer de
+ * `transmisionTerapia.ts` (JACMP 2025;26(5):e70084). Para los demás (Y-90) no hay datos de banda ancha validados:
+ * la barrera NO se acredita (conservador) y `sinDatosBandaAncha` lo indica.
  */
 import { transmisionPET, type MaterialPET } from './calculadorasNormativas';
 import { NUCLIDOS_PET } from './tg108';
+import { esNuclidoTerapia, transmisionTerapia } from './transmisionTerapia';
 
 export interface RadionuclidoMalla {
   name: string;
@@ -65,6 +67,7 @@ export function calculateDoseAtPoint(px: number, py: number, sources: FuenteMall
       if (b.position_x === undefined || !(px > b.position_x && src.x < b.position_x)) continue;
       const mat = materialPET(b.material);
       if (nuc.pet511 && mat) rate *= transmisionPET(mat, b.thickness_mm);
+      else if (mat && esNuclidoTerapia(src.nuclide)) rate *= transmisionTerapia(src.nuclide, mat, b.thickness_mm);
       else sinDatos = true;
     }
     totalDoseRate += rate;
