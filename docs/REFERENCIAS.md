@@ -79,3 +79,9 @@ barita ni de concreto pesado: queda abierto).
 | NOM-002-SSA3-2007 (radioterapia), si se cita | Sustituida por NOM-002-SSA3-2017 | Citar la 2017 |
 
 El código no tiene constantes de clasificación NOM-003-NUCL-2021 (II-A/II-B/II-C) ni límites de descarga al drenaje de la NOM-041-NUCL-2013 (p. ej. I-131: 3.70×10⁵ Bq/m³ = 370 Bq/L, Tabla 1, col. 6); si se añaden, citar la tabla y la columna.
+
+- **Transmisión de banda ancha de I-131, Lu-177 y Tc-99m (08-12-2026).** Shielding resources for four common
+  radiopharmaceuticals utilized for imaging and therapy: Tc-99m, F-18, I-131, and Lu-177. J Appl Clin Med Phys
+  2025;26(5):e70084, doi:10.1002/acm2.70084 (PMC12059296, CC BY 4.0). Tablas 2 (Archer) y 3 (HVL/TVL; I-131 en
+  plomo: HVL 2.48 mm, TVL 10.5 mm; concreto de peso normal: 69.7 y 186 mm; acero: 18.1 y 50.2 mm). Usada en
+  `src/lib/transmisionTerapia.ts` y `mallaNuclear.calculateDoseAtPoint`.

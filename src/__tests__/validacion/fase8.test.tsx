@@ -129,8 +129,12 @@ describe('8a — TVL contra HVL, TG-108 y fórmulas', () => {
     expect(libre.doseRate).toBeCloseTo(143, 6);
     const conPb = calculateDoseAtPoint(1, 0, [{ x: 0, y: 0, activity_GBq: 1, nuclide: 'F-18', useTime_h: 1 }], [{ name: 'Pb', material: 'Pb', thickness_mm: 10, position_x: 0.5 }]);
     dentro(conPb.doseRate / 143, 0.2485, 0.05);
+    // Desde el 08-12-2026 Tc-99m, I-131 y Lu-177 tienen transmisión de banda ancha (transmisionTerapia.ts);
+    // Y-90 sigue sin datos y la barrera no se acredita.
     const tc = calculateDoseAtPoint(1, 0, [{ x: 0, y: 0, activity_GBq: 1, nuclide: 'Tc-99m', useTime_h: 1 }], [{ name: 'Pb', material: 'Pb', thickness_mm: 10, position_x: 0.5 }]);
-    expect(tc.sinDatosBandaAncha).toBe(true);
+    expect(tc.sinDatosBandaAncha).toBe(false);
+    const y90 = calculateDoseAtPoint(1, 0, [{ x: 0, y: 0, activity_GBq: 1, nuclide: 'Y-90', useTime_h: 1 }], [{ name: 'Pb', material: 'Pb', thickness_mm: 10, position_x: 0.5 }]);
+    expect(y90.sinDatosBandaAncha).toBe(true);
     expect(transmisionPET('lead', 10)).toBeCloseTo(conPb.doseRate / 143, 9);
   });
 
