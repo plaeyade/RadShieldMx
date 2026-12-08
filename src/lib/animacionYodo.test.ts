@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { animarYodo, CUARTO_EJEMPLO } from './animacionYodo';
+import { animarYodo, cruza, CUARTO_EJEMPLO, transmisionMuros } from './animacionYodo';
+import { transmisionTerapia } from './transmisionTerapia';
 import { BIOCINETICA_ABLACION } from './biocineticaYodo';
 
 describe('animación de 7 días del I-131 (tarea 125)', () => {
@@ -33,5 +34,45 @@ describe('animación de 7 días del I-131 (tarea 125)', () => {
   it('rechaza mallas o pasos inválidos', () => {
     expect(() => animarYodo(BIOCINETICA_ABLACION, { ...CUARTO_EJEMPLO, nx: 1 })).toThrow();
     expect(() => animarYodo(BIOCINETICA_ABLACION, { ...CUARTO_EJEMPLO, cadaH: 0 })).toThrow();
+  });
+});
+
+describe('muros del cuarto en la animación (S71, 08-12-2026)', () => {
+  const sin = animarYodo(BIOCINETICA_ABLACION, { ...CUARTO_EJEMPLO, muros: [], nx: 8, ny: 8, cadaH: 24 });
+  const con = animarYodo(BIOCINETICA_ABLACION, { ...CUARTO_EJEMPLO, nx: 8, ny: 8, cadaH: 24 });
+  const idx = (n: string) => CUARTO_EJEMPLO.puntos.findIndex((q) => q.nombre === n);
+
+  it('la malla cubre el cuarto más el margen', () => {
+    expect(con.zona).toEqual({ x0: -4.5, x1: 4.5, y0: -4.5, y1: 4.5 });
+    expect(con.muroSinDatos).toBe(false);
+  });
+  it('dentro del cuarto, sin muro de por medio, la tasa no cambia', () => {
+    const k = idx('Silla del acompañante (1 m)');
+    expect(con.cuadros[0].puntos[k].tasa).toBeCloseTo(sin.cuadros[0].puntos[k].tasa, 9);
+  });
+  it('detrás del muro oeste (150 mm de concreto) la tasa baja por la transmisión de Archer', () => {
+    const k = idx('Cuarto vecino (oeste)');
+    const r = con.cuadros[0].puntos[k].tasa / sin.cuadros[0].puntos[k].tasa;
+    // al inicio todo está en el cuerpo (cama): un solo muro cruzado → r = B(150 mm concreto)
+    expect(r).toBeCloseTo(transmisionTerapia('I-131', 'concrete', 150), 6);
+    expect(r).toBeLessThan(0.2);
+  });
+  it('en el pasillo, la puerta plomada atenúa y la dosis acumulada es menor', () => {
+    const k = idx('Pasillo, tras la puerta');
+    const ultimo = con.cuadros.length - 1;
+    expect(con.cuadros[0].puntos[k].tasa).toBeLessThan(sin.cuadros[0].puntos[k].tasa);
+    expect(con.cuadros[ultimo].puntos[k].acumulada).toBeLessThan(sin.cuadros[ultimo].puntos[k].acumulada);
+  });
+  it('cruce de segmentos y material sin datos', () => {
+    expect(cruza(0, 0, 2, 0, 1, -1, 1, 1)).toBe(true);
+    expect(cruza(0, 0, 0.5, 0, 1, -1, 1, 1)).toBe(false);
+    expect(cruza(0, 0, 2, 0, 0, 1, 2, 1)).toBe(false); // paralelos
+    const m = transmisionMuros('I-131', 0, 0, 2, 0, [
+      { nombre: 'x', x0: 1, y0: -1, x1: 1, y1: 1, material: 'madera', espesor_mm: 50 },
+    ]);
+    expect(m).toEqual({ t: 1, sinDatos: true });
+  });
+  it('rechaza margen negativo', () => {
+    expect(() => animarYodo(BIOCINETICA_ABLACION, { ...CUARTO_EJEMPLO, margen_m: -1 })).toThrow();
   });
 });
