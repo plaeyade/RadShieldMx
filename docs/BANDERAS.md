@@ -22,8 +22,8 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 |---|---|---|
 | `VISOR_3D_BABYLON` / `VITE_VISOR_3D_BABYLON` | **ENCENDIDA** (desde el 23-11-2026, autorización del propietario) | Vista 3D Babylon de Inspección 3D (F455–F474 + GLB del equipo, Fase 13). Visual: no calcula dosis. Se apaga con `=false`/`=0` (Babylon queda como rama muerta y no se emite `vendor-babylon`). También la lee `vite.config.ts`. |
 | `VISORES_EN_REVISION` / `VITE_VISORES_EN_REVISION` | apagada | Reactiva a la vez los 4 visores en revisión (Curvas Isodosis, 3D Dose Mapping, Heat Map Avanzado, Isosuperficie 3D) en menús, barra lateral y paleta de comandos. |
-| `VISOR_HEATMAP_AVANZADO` / `VITE_VISOR_HEATMAP_AVANZADO` | apagada | Sólo el visor Heat Map Avanzado (`HeatMapViewer`, id `heatmap`). |
-| `VISOR_ISODOSIS` / `VITE_VISOR_ISODOSIS` | apagada | Sólo Curvas Isodosis (`IsodosisViewer`, id `isodosis`). |
+| `VISOR_HEATMAP_AVANZADO` / `VITE_VISOR_HEATMAP_AVANZADO` | **encendida** (producción 08-12-2026, revisada y validada por el físico médico; se apaga con `=false`) | Sólo el visor Heat Map Avanzado (`HeatMapViewer`, id `heatmap`). |
+| `VISOR_ISODOSIS` / `VITE_VISOR_ISODOSIS` | **encendida** (producción 08-12-2026, revisada y validada por el físico médico; se apaga con `=false`) | Sólo Curvas Isodosis (`IsodosisViewer`, id `isodosis`). |
 | `VISOR_ISOSUPERFICIE_3D` / `VITE_VISOR_ISOSUPERFICIE_3D` | apagada | Sólo Isosuperficie 3D (`Isosurface3DDialog`, id `isosurface3d`). |
 | `VISOR_DOSE_MAPPING_3D` / `VITE_VISOR_DOSE_MAPPING_3D` | apagada | Sólo 3D Dose Mapping (`DoseMapping3D`, id `dose3d`). |
 | `HEATMAP_GPU` / `VITE_HEATMAP_GPU` | apagada | Heat map del lienzo con el shader WebGPU; apagada = CPU con `doseFieldEngine` (el shader no está portado). |

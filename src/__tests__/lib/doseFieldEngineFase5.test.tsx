@@ -121,21 +121,22 @@ afterEach(() => {
 });
 
 describe('Fase 5 — banderas por visor', () => {
-  it('todas apagadas por omisión; VISORES_EN_REVISION y HEATMAP_GPU siguen en false', () => {
-    expect(VISOR_HEATMAP_AVANZADO).toBe(false);
-    expect(VISOR_ISODOSIS).toBe(false);
+  it('etapa 2 en producción: Heat Map Avanzado e Isodosis activos; los 3D, VISORES_EN_REVISION y HEATMAP_GPU en false', () => {
+    expect(VISOR_HEATMAP_AVANZADO).toBe(true);
+    expect(VISOR_ISODOSIS).toBe(true);
     expect(VISOR_ISOSUPERFICIE_3D).toBe(false);
     expect(VISOR_DOSE_MAPPING_3D).toBe(false);
     expect(VISORES_EN_REVISION).toBe(false);
     expect(HEATMAP_GPU).toBe(false);
-    expect(Object.values(BANDERAS_VISOR).every((v) => v === false)).toBe(true);
-    for (const id of ['heatMap', 'isodosis', 'isosurface3d', 'dose3D']) expect(visorDisponible(id)).toBe(false);
+    expect(BANDERAS_VISOR).toMatchObject({ heatmap: true, isodosis: true, isosurface3d: false, dose3d: false });
+    for (const id of ['heatMap', 'isodosis']) expect(visorDisponible(id)).toBe(true);
+    for (const id of ['isosurface3d', 'dose3D']) expect(visorDisponible(id)).toBe(false);
     const ids = DEFAULT_COMMANDS({}).map((c) => c.id);
-    for (const id of ['heatmap', 'isodosis', 'dose3d']) expect(ids).not.toContain(id);
+    expect(ids).not.toContain('dose3d');
   });
 
   it('una bandera propia habilita sólo su visor', () => {
-    const soloHeat = { ...BANDERAS_VISOR, heatmap: true };
+    const soloHeat = { heatmap: true, isodosis: false, isosurface3d: false, dose3d: false };
     expect(visorDisponible('heatMap', false, soloHeat)).toBe(true);
     expect(visorDisponible('isodosis', false, soloHeat)).toBe(false);
     expect(visorDisponible('dose3D', false, soloHeat)).toBe(false);
@@ -169,7 +170,7 @@ describe('Fase 5 — Heat Map Avanzado ↔ motor', () => {
     const m = mallaHeatMapAvanzado(p)!;
     render(<HeatMapViewer open onOpenChange={() => {}} />);
     expect(screen.getByTestId('heatmap-avanzado').textContent).toContain(`${m.nx}×${m.ny} celdas de ${m.paso_m.toFixed(2)} m`);
-    expect(screen.getByTestId('heatmap-beta').textContent).toContain('Beta · no validado');
+    expect(screen.getByTestId('heatmap-beta').textContent).toContain('Revisado por el físico médico');
   });
 });
 
@@ -197,7 +198,7 @@ describe('Fase 5 — Curvas Isodosis ↔ motor', () => {
     const p = plano();
     useCanvasStore.getState().setFloorPlan(p);
     render(<IsodosisViewer open onOpenChange={() => {}} />);
-    expect(screen.getByTestId('isodosis-beta').textContent).toContain('Beta · no validado');
+    expect(screen.getByTestId('isodosis-beta').textContent).toContain('Revisado por el físico médico');
     expect(screen.getByTestId('isodosis-niveles').textContent).toContain(isodosisPlano(p)!.niveles.join(', '));
   });
 });
