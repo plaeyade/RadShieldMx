@@ -169,6 +169,7 @@ describe('Fase 5 — Heat Map Avanzado ↔ motor', () => {
     const m = mallaHeatMapAvanzado(p)!;
     render(<HeatMapViewer open onOpenChange={() => {}} />);
     expect(screen.getByTestId('heatmap-avanzado').textContent).toContain(`${m.nx}×${m.ny} celdas de ${m.paso_m.toFixed(2)} m`);
+    expect(screen.getByTestId('heatmap-beta').textContent).toContain('Beta · no validado');
   });
 });
 
@@ -196,6 +197,7 @@ describe('Fase 5 — Curvas Isodosis ↔ motor', () => {
     const p = plano();
     useCanvasStore.getState().setFloorPlan(p);
     render(<IsodosisViewer open onOpenChange={() => {}} />);
+    expect(screen.getByTestId('isodosis-beta').textContent).toContain('Beta · no validado');
     expect(screen.getByTestId('isodosis-niveles').textContent).toContain(isodosisPlano(p)!.niveles.join(', '));
   });
 });
