@@ -1,4 +1,5 @@
-// Staging, etapa 1 (27-11-2026, docs/STAGING.md): `.env.staging` enciende SÓLO la vista 3D Babylon.
+// Staging, etapa 2 (15-12-2026, docs/STAGING.md): `.env.staging` enciende la vista 3D Babylon (etapa 1) y los
+// visores Curvas Isodosis y Heat Map Avanzado (etapa 2).
 // Si alguien enciende otra bandera en staging sin su PR de etapa, esta prueba falla.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,8 +24,6 @@ const env = leerEnv(resolve(__dirname, '../../../.env.staging'));
 
 /** Banderas booleanas de compilación que gobiernan visores, motor y menús (docs/BANDERAS.md §1–3). */
 const BANDERAS_APAGADAS_ETAPA_1 = [
-  'VITE_VISOR_ISODOSIS',
-  'VITE_VISOR_HEATMAP_AVANZADO',
   'VITE_VISOR_ISOSUPERFICIE_3D',
   'VITE_VISOR_DOSE_MAPPING_3D',
   'VITE_VISORES_EN_REVISION',
@@ -51,10 +50,16 @@ const BANDERAS_APAGADAS_ETAPA_1 = [
   'VITE_ENABLE_WEB_SCRAPER',
 ] as const;
 
-describe('staging etapa 1: sólo Babylon encendida', () => {
+describe('staging etapa 2: Babylon + Curvas Isodosis + Heat Map Avanzado', () => {
   it('enciende la vista 3D Babylon de forma explícita', () => {
     expect(env.VITE_VISOR_3D_BABYLON).toBe('true');
     expect(visor3DBabylonActivo(env.VITE_VISOR_3D_BABYLON)).toBe(true);
+  });
+
+  it('etapa 2: enciende Curvas Isodosis y Heat Map Avanzado, y no el interruptor común', () => {
+    expect(env.VITE_VISOR_ISODOSIS).toBe('true');
+    expect(env.VITE_VISOR_HEATMAP_AVANZADO).toBe('true');
+    expect(env.VITE_VISORES_EN_REVISION).toBe('false');
   });
 
   it.each(BANDERAS_APAGADAS_ETAPA_1)('%s queda apagada de forma explícita', (clave) => {
@@ -65,7 +70,7 @@ describe('staging etapa 1: sólo Babylon encendida', () => {
     const encendidas = Object.entries(env)
       .filter(([, v]) => v === 'true' || v === '1')
       .map(([k]) => k);
-    expect(encendidas).toEqual(['VITE_VISOR_3D_BABYLON']);
+    expect(encendidas).toEqual(['VITE_VISOR_3D_BABYLON', 'VITE_VISOR_ISODOSIS', 'VITE_VISOR_HEATMAP_AVANZADO']);
   });
 
   it('no lleva secretos ni URLs de servicios (todo VITE_* es público)', () => {
