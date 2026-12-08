@@ -178,10 +178,14 @@ export function esVisorEnRevision(id: string): boolean {
 // responsable los autorice: todas en `false` por omisión, sólo se encienden con su variable VITE_*.
 // ───────────────────────────────────────────────────────────────
 
+// Etapa 2 en producción (08-12-2026): revisados y validados por el físico médico; activos salvo
+// `'false'` / `'0'` explícito en el build (misma regla que `VISOR_3D_BABYLON`).
 /** Heat Map Avanzado (`HeatMapViewer`), id `heatmap`. */
-export const VISOR_HEATMAP_AVANZADO: boolean = import.meta.env.VITE_VISOR_HEATMAP_AVANZADO === 'true';
+export const VISOR_HEATMAP_AVANZADO: boolean =
+  import.meta.env.VITE_VISOR_HEATMAP_AVANZADO !== 'false' && import.meta.env.VITE_VISOR_HEATMAP_AVANZADO !== '0';
 /** Curvas Isodosis (`IsodosisViewer`), id `isodosis`. */
-export const VISOR_ISODOSIS: boolean = import.meta.env.VITE_VISOR_ISODOSIS === 'true';
+export const VISOR_ISODOSIS: boolean =
+  import.meta.env.VITE_VISOR_ISODOSIS !== 'false' && import.meta.env.VITE_VISOR_ISODOSIS !== '0';
 /** Isosuperficie 3D (`Isosurface3DDialog`), id `isosurface3d`. */
 export const VISOR_ISOSUPERFICIE_3D: boolean = import.meta.env.VITE_VISOR_ISOSUPERFICIE_3D === 'true';
 /** 3D Dose Mapping (`DoseMapping3D`), id `dose3d`. */

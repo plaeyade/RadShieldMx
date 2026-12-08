@@ -169,8 +169,8 @@ export default function IsodosisViewer({ open, onOpenChange }: IsodosisViewerPro
             <Map className="w-5 h-5 text-blue-500" />
             Curvas Isodosis — kerma semanal del plano
             <Badge variant="outline" className="text-[10px]">Motor de campo</Badge>
-            <Badge variant="outline" className="text-[10px] border-amber-500 text-amber-700" data-testid="isodosis-beta">
-              Beta · no validado
+            <Badge variant="outline" className="text-[10px] border-emerald-600 text-emerald-700" data-testid="isodosis-beta">
+              Revisado por el físico médico · 08-12-2026
             </Badge>
           </DialogTitle>
         </DialogHeader>
