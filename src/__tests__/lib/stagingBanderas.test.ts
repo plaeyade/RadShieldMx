@@ -24,8 +24,6 @@ const env = leerEnv(resolve(__dirname, '../../../.env.staging'));
 
 /** Banderas booleanas de compilación que gobiernan visores, motor y menús (docs/BANDERAS.md §1–3). */
 const BANDERAS_APAGADAS_ETAPA_1 = [
-  'VITE_VISOR_ISOSUPERFICIE_3D',
-  'VITE_VISOR_DOSE_MAPPING_3D',
   'VITE_VISORES_EN_REVISION',
   'VITE_HEATMAP_GPU',
   'VITE_MENU_AVANZADO',
@@ -50,7 +48,7 @@ const BANDERAS_APAGADAS_ETAPA_1 = [
   'VITE_ENABLE_WEB_SCRAPER',
 ] as const;
 
-describe('staging etapa 2: Babylon + Curvas Isodosis + Heat Map Avanzado', () => {
+describe('staging etapa 3: Babylon + Isodosis + Heat Map Avanzado + Isosuperficie 3D + Dose Mapping 3D', () => {
   it('enciende la vista 3D Babylon de forma explícita', () => {
     expect(env.VITE_VISOR_3D_BABYLON).toBe('true');
     expect(visor3DBabylonActivo(env.VITE_VISOR_3D_BABYLON)).toBe(true);
@@ -62,6 +60,11 @@ describe('staging etapa 2: Babylon + Curvas Isodosis + Heat Map Avanzado', () =>
     expect(env.VITE_VISORES_EN_REVISION).toBe('false');
   });
 
+  it('etapa 3: enciende Isosuperficie 3D y 3D Dose Mapping (beta, no validado)', () => {
+    expect(env.VITE_VISOR_ISOSUPERFICIE_3D).toBe('true');
+    expect(env.VITE_VISOR_DOSE_MAPPING_3D).toBe('true');
+  });
+
   it.each(BANDERAS_APAGADAS_ETAPA_1)('%s queda apagada de forma explícita', (clave) => {
     expect(env[clave]).toBe('false');
   });
@@ -70,7 +73,13 @@ describe('staging etapa 2: Babylon + Curvas Isodosis + Heat Map Avanzado', () =>
     const encendidas = Object.entries(env)
       .filter(([, v]) => v === 'true' || v === '1')
       .map(([k]) => k);
-    expect(encendidas).toEqual(['VITE_VISOR_3D_BABYLON', 'VITE_VISOR_ISODOSIS', 'VITE_VISOR_HEATMAP_AVANZADO']);
+    expect(encendidas).toEqual([
+      'VITE_VISOR_3D_BABYLON',
+      'VITE_VISOR_ISODOSIS',
+      'VITE_VISOR_HEATMAP_AVANZADO',
+      'VITE_VISOR_ISOSUPERFICIE_3D',
+      'VITE_VISOR_DOSE_MAPPING_3D',
+    ]);
   });
 
   it('no lleva secretos ni URLs de servicios (todo VITE_* es público)', () => {
