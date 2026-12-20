@@ -43,7 +43,7 @@
  * firmada: esto es investigación, y la validación prevista es el muestreo con carbón activado y
  * filtro en Toluca, junto con las mediciones de C-01.
  */
-import { simularBiocinetica, enCuerpo, type ParametrosBiocinetica, type EstadoBiocinetico, T_FISICA_I131_H } from './biocineticaYodo';
+import { simularBiocinetica, enCuerpo, type ParametrosBiocinetica, T_FISICA_I131_H } from './biocineticaYodo';
 
 const ln2 = Math.LN2;
 
