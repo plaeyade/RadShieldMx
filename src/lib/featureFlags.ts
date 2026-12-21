@@ -186,10 +186,14 @@ export const VISOR_HEATMAP_AVANZADO: boolean =
 /** Curvas Isodosis (`IsodosisViewer`), id `isodosis`. */
 export const VISOR_ISODOSIS: boolean =
   import.meta.env.VITE_VISOR_ISODOSIS !== 'false' && import.meta.env.VITE_VISOR_ISODOSIS !== '0';
+// Etapa 3 en producción (PROPUESTA, pendiente de autorización por número de PR y de la constancia del físico médico):
+// activos salvo `'false'` / `'0'` explícito en el build.
 /** Isosuperficie 3D (`Isosurface3DDialog`), id `isosurface3d`. */
-export const VISOR_ISOSUPERFICIE_3D: boolean = import.meta.env.VITE_VISOR_ISOSUPERFICIE_3D === 'true';
+export const VISOR_ISOSUPERFICIE_3D: boolean =
+  import.meta.env.VITE_VISOR_ISOSUPERFICIE_3D !== 'false' && import.meta.env.VITE_VISOR_ISOSUPERFICIE_3D !== '0';
 /** 3D Dose Mapping (`DoseMapping3D`), id `dose3d`. */
-export const VISOR_DOSE_MAPPING_3D: boolean = import.meta.env.VITE_VISOR_DOSE_MAPPING_3D === 'true';
+export const VISOR_DOSE_MAPPING_3D: boolean =
+  import.meta.env.VITE_VISOR_DOSE_MAPPING_3D !== 'false' && import.meta.env.VITE_VISOR_DOSE_MAPPING_3D !== '0';
 
 /** Bandera propia de cada visor en revisión (id en minúsculas). */
 export const BANDERAS_VISOR: Readonly<Record<string, boolean>> = {
