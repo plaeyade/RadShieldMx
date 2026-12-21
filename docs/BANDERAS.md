@@ -24,8 +24,8 @@ Regla general: una bandera booleana de compilación sólo se enciende con el tex
 | `VISORES_EN_REVISION` / `VITE_VISORES_EN_REVISION` | apagada | Reactiva a la vez los 4 visores en revisión (Curvas Isodosis, 3D Dose Mapping, Heat Map Avanzado, Isosuperficie 3D) en menús, barra lateral y paleta de comandos. |
 | `VISOR_HEATMAP_AVANZADO` / `VITE_VISOR_HEATMAP_AVANZADO` | **encendida** (producción 08-12-2026, revisada y validada por el físico médico; se apaga con `=false`) | Sólo el visor Heat Map Avanzado (`HeatMapViewer`, id `heatmap`). |
 | `VISOR_ISODOSIS` / `VITE_VISOR_ISODOSIS` | **encendida** (producción 08-12-2026, revisada y validada por el físico médico; se apaga con `=false`) | Sólo Curvas Isodosis (`IsodosisViewer`, id `isodosis`). |
-| `VISOR_ISOSUPERFICIE_3D` / `VITE_VISOR_ISOSUPERFICIE_3D` | apagada | Sólo Isosuperficie 3D (`Isosurface3DDialog`, id `isosurface3d`). |
-| `VISOR_DOSE_MAPPING_3D` / `VITE_VISOR_DOSE_MAPPING_3D` | apagada | Sólo 3D Dose Mapping (`DoseMapping3D`, id `dose3d`). |
+| `VISOR_ISOSUPERFICIE_3D` / `VITE_VISOR_ISOSUPERFICIE_3D` | encendida salvo `=false`/`=0` (propuesta etapa 3, pendiente de autorización) | Sólo Isosuperficie 3D (`Isosurface3DDialog`, id `isosurface3d`). |
+| `VISOR_DOSE_MAPPING_3D` / `VITE_VISOR_DOSE_MAPPING_3D` | encendida salvo `=false`/`=0` (propuesta etapa 3, pendiente de autorización) | Sólo 3D Dose Mapping (`DoseMapping3D`, id `dose3d`). |
 | `HEATMAP_GPU` / `VITE_HEATMAP_GPU` | apagada | Heat map del lienzo con el shader WebGPU; apagada = CPU con `doseFieldEngine` (el shader no está portado). |
 | `DEPURACION_RENDER` / `VITE_DEPURACION_RENDER` | apagada | Dibuja sobre el lienzo los HUD de depuración del renderer (F436–F445, F621–F695). |
 | `MENU_AVANZADO` / `VITE_MENU_AVANZADO` | apagada | Menú «Avanzado» de la barra superior (integraciones, rendimiento, CAD→Monte Carlo, agente de diseño, 3D en tiempo real). Apagada = sólo los 5 menús por etapa + Ayuda. |

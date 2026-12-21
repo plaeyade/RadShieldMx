@@ -121,18 +121,17 @@ afterEach(() => {
 });
 
 describe('Fase 5 — banderas por visor', () => {
-  it('etapa 2 en producción: Heat Map Avanzado e Isodosis activos; los 3D, VISORES_EN_REVISION y HEATMAP_GPU en false', () => {
+  it('etapa 3 en producción: los cuatro visores activos; VISORES_EN_REVISION y HEATMAP_GPU en false', () => {
     expect(VISOR_HEATMAP_AVANZADO).toBe(true);
     expect(VISOR_ISODOSIS).toBe(true);
-    expect(VISOR_ISOSUPERFICIE_3D).toBe(false);
-    expect(VISOR_DOSE_MAPPING_3D).toBe(false);
+    expect(VISOR_ISOSUPERFICIE_3D).toBe(true);
+    expect(VISOR_DOSE_MAPPING_3D).toBe(true);
     expect(VISORES_EN_REVISION).toBe(false);
     expect(HEATMAP_GPU).toBe(false);
-    expect(BANDERAS_VISOR).toMatchObject({ heatmap: true, isodosis: true, isosurface3d: false, dose3d: false });
-    for (const id of ['heatMap', 'isodosis']) expect(visorDisponible(id)).toBe(true);
-    for (const id of ['isosurface3d', 'dose3D']) expect(visorDisponible(id)).toBe(false);
+    expect(BANDERAS_VISOR).toMatchObject({ heatmap: true, isodosis: true, isosurface3d: true, dose3d: true });
+    for (const id of ['heatMap', 'isodosis', 'isosurface3d', 'dose3D']) expect(visorDisponible(id)).toBe(true);
     const ids = DEFAULT_COMMANDS({}).map((c) => c.id);
-    expect(ids).not.toContain('dose3d');
+    expect(ids).toContain('dose3d');
   });
 
   it('una bandera propia habilita sólo su visor', () => {
