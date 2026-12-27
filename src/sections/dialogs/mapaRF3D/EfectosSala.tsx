@@ -48,6 +48,9 @@ export function PanelEfectosSala({ s, esc }: { s: EstadoSala; esc: number }) {
   return (
     <div className="border rounded p-2 space-y-2 dark:border-slate-700" data-testid="efx-panel">
       <p className="text-[11px] font-semibold">Efectos de la radiación en la electrónica — {d.nombre}: dosis (TID), neutrones (NIEL, SEU) y señal RF</p>
+      <p className="text-[10px] text-amber-700 dark:text-amber-400" role="note" data-testid="efx-beta">
+        Beta · no validado: estimación sin calibrar con dosímetros (TLD/OSL) ni revisada por un físico médico. No entra al cálculo del blindaje.
+      </p>
       <div className="grid md:grid-cols-3 gap-2 text-[10px] text-slate-600 dark:text-slate-300" data-testid="efx-resumen">
         <p><span className="font-semibold">Fuentes y espectro:</span> {d.espectro}</p>
         <p><span className="font-semibold">Neutrones:</span> {d.neutrones}</p>

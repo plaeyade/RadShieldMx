@@ -229,3 +229,21 @@ FDTD, pero sí el núcleo del lienzo, por eso es de alto riesgo: un error mover�
 
 Base de las fechas: después de la etapa 6 (22-01-2027) el lienzo queda sin banderas históricas; cada fase tiene un mes
 de uso porque toca la geometría del plano. Nivel: opinión de expertos.
+
+## Etapa 4 de staging — 27-12-2026 (instrucción del propietario del 26-12-2026 01:33)
+
+Instrucción literal: «avancemos con radhsield, ya sin banderas y vobo del fisico, continua» (GAMMA-AI, backlog S161.48,
+encargo 12). Lectura aplicada: el calendario por etapas y la revisión del físico médico dejan de ser requisito previo para
+**encender en staging**; no se quita ningún aviso ni se declara nada validado.
+
+| Bandera | Antes | Ahora en `.env.staging` | Leyenda en pantalla |
+|---|---|---|---|
+| `VITE_MENU_AVANZADO` | apagada (sin auditoría de entradas) | **encendida** | la de cada herramienta del menú; la auditoría de entradas sigue pendiente |
+| `VITE_MAPA_RF`, `VITE_MAPA_RF_3D` | apagadas | **encendidas** | «Estimación…» / «Es una guía… error típico de 6 a 10 dB» (ya existían) |
+| `VITE_ELECTRONICA_TID_3D`, `VITE_ELECTRONICA_SALAS` | apagadas | **encendidas** | «Beta · no validado» (nueva en este PR: `tid-beta`, `efx-beta`) |
+| `VITE_RF_JUNTAS_FDTD`, `VITE_RF_SIONNA_MEDICIONES` | apagadas | **encendidas** | «(beta)» en el título de cada bloque (ya existía) |
+| `VITE_HEATMAP_GPU` | apagada | **sigue apagada** | el shader WebGPU no está portado: encenderla no añade nada que probar |
+
+Producción (GitHub Pages, valores por omisión de `src/lib/featureFlags.ts`) **no cambia** en este PR. Ninguna de estas
+funciones entra al cálculo del blindaje. Ninguna está validada con mediciones (RF, TLD/OSL) ni revisada por un físico médico.
+La prueba que fija el estado es `src/__tests__/lib/stagingBanderas.test.ts`. Nivel: opinión técnica (≈ GRADE muy baja).

@@ -13,6 +13,7 @@ describe('MapaRF3DDialog con ELECTRONICA_TID_3D', () => {
     const antes = JSON.stringify(useCanvasStore.getState().floorPlan);
     render(<MapaRF3DDialog open onOpenChange={() => {}} />);
     const tabla = screen.getByTestId('tid-tabla');
+    expect(screen.getByTestId('tid-beta').textContent).toMatch(/Beta · no validado/);
     expect(tabla.textContent).toMatch(/Monitor de signos vitales/);
     expect(tabla.textContent).toMatch(/Cámara de vigilancia/);
     expect(tabla.textContent).toMatch(/Router \/ punto de acceso Wi-Fi/);
