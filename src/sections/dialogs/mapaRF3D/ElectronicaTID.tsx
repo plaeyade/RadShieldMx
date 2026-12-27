@@ -62,6 +62,9 @@ export function PanelElectronicaTID({ t, esc }: { t: EstadoTID; esc: number }) {
   return (
     <div className="border rounded p-2 space-y-2 dark:border-slate-700" data-testid="tid-panel">
       <p className="text-[11px] font-semibold">Electrónica en el cuarto: dosis acumulada (TID) por el paciente con I-131 y conectividad RF</p>
+      <p className="text-[10px] text-amber-700 dark:text-amber-400" role="note" data-testid="tid-beta">
+        Beta · no validado: estimación sin calibrar con dosímetros (TLD/OSL) ni revisada por un físico médico. No entra al cálculo del blindaje.
+      </p>
       <div className="grid grid-cols-3 md:grid-cols-10 gap-2">
         <Num id="tid-a0" etiqueta="Actividad (GBq)" valor={+(P.A0_MBq / 1000).toFixed(2)} onChange={(v) => set('A0_MBq')(v * 1000)} paso={0.1} min={0} />
         <Num id="tid-pacientes" etiqueta="Pacientes/año" valor={P.pacientesAnio} onChange={set('pacientesAnio')} min={0} />

@@ -26,13 +26,6 @@ const env = leerEnv(resolve(__dirname, '../../../.env.staging'));
 const BANDERAS_APAGADAS_ETAPA_1 = [
   'VITE_VISORES_EN_REVISION',
   'VITE_HEATMAP_GPU',
-  'VITE_MENU_AVANZADO',
-  'VITE_MAPA_RF',
-  'VITE_MAPA_RF_3D',
-  'VITE_ELECTRONICA_TID_3D',
-  'VITE_ELECTRONICA_SALAS',
-  'VITE_RF_JUNTAS_FDTD',
-  'VITE_RF_SIONNA_MEDICIONES',
   'VITE_DEPURACION_RENDER',
   'VITE_MEDICAL_3D_BABYLON_ADAPTER',
   'VITE_MEDICAL_3D_BABYLON_RUNTIME',
@@ -48,7 +41,7 @@ const BANDERAS_APAGADAS_ETAPA_1 = [
   'VITE_ENABLE_WEB_SCRAPER',
 ] as const;
 
-describe('staging etapa 3: Babylon + Isodosis + Heat Map Avanzado + Isosuperficie 3D + Dose Mapping 3D', () => {
+describe('staging etapa 4: visores (etapas 1 a 3) + menú Avanzado, Mapa RF, electrónica, juntas FDTD y Sionna en beta', () => {
   it('enciende la vista 3D Babylon de forma explícita', () => {
     expect(env.VITE_VISOR_3D_BABYLON).toBe('true');
     expect(visor3DBabylonActivo(env.VITE_VISOR_3D_BABYLON)).toBe(true);
@@ -65,6 +58,23 @@ describe('staging etapa 3: Babylon + Isodosis + Heat Map Avanzado + Isosuperfici
     expect(env.VITE_VISOR_DOSE_MAPPING_3D).toBe('true');
   });
 
+  it('etapa 4 (27-12-2026): menú Avanzado, Mapa RF/RF 3D, electrónica, juntas FDTD y Sionna en beta; GPU apagada', () => {
+    for (const clave of [
+      'VITE_MENU_AVANZADO',
+      'VITE_MAPA_RF',
+      'VITE_MAPA_RF_3D',
+      'VITE_ELECTRONICA_TID_3D',
+      'VITE_ELECTRONICA_SALAS',
+      'VITE_RF_JUNTAS_FDTD',
+      'VITE_RF_SIONNA_MEDICIONES',
+    ]) {
+      expect(env[clave], clave).toBe('true');
+    }
+    // Dependencias declaradas en docs/BANDERAS.md: los paneles de electrónica, juntas y Sionna viven dentro del Mapa RF 3D.
+    expect(env.VITE_MAPA_RF_3D).toBe('true');
+    expect(env.VITE_HEATMAP_GPU).toBe('false');
+  });
+
   it.each(BANDERAS_APAGADAS_ETAPA_1)('%s queda apagada de forma explícita', (clave) => {
     expect(env[clave]).toBe('false');
   });
@@ -79,6 +89,13 @@ describe('staging etapa 3: Babylon + Isodosis + Heat Map Avanzado + Isosuperfici
       'VITE_VISOR_HEATMAP_AVANZADO',
       'VITE_VISOR_ISOSUPERFICIE_3D',
       'VITE_VISOR_DOSE_MAPPING_3D',
+      'VITE_MENU_AVANZADO',
+      'VITE_MAPA_RF',
+      'VITE_MAPA_RF_3D',
+      'VITE_ELECTRONICA_TID_3D',
+      'VITE_ELECTRONICA_SALAS',
+      'VITE_RF_JUNTAS_FDTD',
+      'VITE_RF_SIONNA_MEDICIONES',
     ]);
   });
 

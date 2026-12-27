@@ -32,6 +32,7 @@ describe('MapaRF3DDialog con ELECTRONICA_SALAS', () => {
     useCanvasStore.getState().reset(planoEjemploCompleto());
     render(<MapaRF3DDialog open onOpenChange={() => {}} />);
     fireEvent.change(screen.getByTestId('efx-sala'), { target: { value: 'gammaKnife' } });
+    expect(screen.getByTestId('efx-beta').textContent).toMatch(/Beta · no validado/);
     const gy = () => {
       const t = screen.getByTestId('efx-fila-monitor').querySelector('td.font-semibold')!.textContent!;
       return parseFloat(t) * (/µGy/.test(t) ? 1e-6 : /mGy/.test(t) ? 1e-3 : 1);
