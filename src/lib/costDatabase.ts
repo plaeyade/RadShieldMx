@@ -7,6 +7,8 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+import { cifraDeObra, type CifraDeObra, type ContextoObra } from '@/lib/cifraDeObra';
+
 export interface RegionalCost {
   region: string;
   currency: string;
@@ -220,18 +222,33 @@ export function getMaterialCost(region: string, materialKey: string): MaterialCo
   return regionData?.materials[materialKey];
 }
 
+/**
+ * PR-06 (auditoría de protección radiológica, 31-12-2026) — ninguna cifra de obra de un búnker de
+ * teleterapia sale de aquí sin declarar la energía.
+ *
+ * Antes esta función devolvía una cifra en pesos con cuatro números (región, material, área,
+ * espesor) y nada más: ni energía del acelerador, ni juntas de mortero, ni traslape, ni control de
+ * densidad pieza a pieza, ni si estaban evaluados el laberinto, la puerta y los neutrones. Así se
+ * cotizó el renglón más caro de un proyecto de búnker de linac. El parámetro `contexto` es ahora
+ * OBLIGATORIO: para teleterapia el tipo exige la `DeclaracionBunkerTeleterapia`, y `cifraDeObra()`
+ * bloquea la cifra si falta lo que NCRP 151 §5-6 pide antes de poder cotizar.
+ *
+ * Esta función no rediseña nada ni cambia un solo precio: sigue siendo área × espesor × precio del
+ * material. Lo único nuevo es que no se puede llamar sin declarar.
+ */
 export function calculateBarrierCost(
   region: string,
   materialKey: string,
   area_m2: number,
-  thickness_m: number
-): { total_cost: number; cost_per_m2: number; currency: string } | null {
+  thickness_m: number,
+  contexto: ContextoObra
+): CifraDeObra {
   const mat = getMaterialCost(region, materialKey);
   const reg = getRegionCosts(region);
-  if (!mat || !reg) return null;
+  if (!mat || !reg) return cifraDeObra(null, contexto);
   const volume_m3 = area_m2 * thickness_m;
   const total_cost = mat.cost_per_m3 * volume_m3;
-  return { total_cost, cost_per_m2: total_cost / area_m2, currency: reg.currency };
+  return cifraDeObra({ total_cost, cost_per_m2: total_cost / area_m2, currency: reg.currency }, contexto);
 }
 
 export const ALL_REGIONS = REGIONAL_COSTS.map(r => ({ name: r.region, currency: r.currency, labor: r.labor_hourly }));
