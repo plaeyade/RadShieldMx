@@ -244,7 +244,13 @@ export function getCalculationAuditWarnings(params: {
     const energyKey = params.energyKey || getShieldingEnergyKey(primarySource);
     const hasTvl = Boolean(material.TVL_mm?.[energyKey]);
     const needsTvl = primarySource?.modality.category !== 'diagnostic';
-    if (needsTvl && !hasTvl) {
+    // PR-05 (31-12-2026): con clave de neutrones el repliegue por densidad no es un «fallback»,
+    // es un número inventado: el cálculo queda BLOQUEADO y el aviso es de error, no de advertencia.
+    const equivalencia = verificarEquivalenciaPorDensidad(material, energyKey);
+    if (!equivalencia.permitida) {
+      warnings.push({ field: `material.${material.code}.TVL`, severity: 'error', message: equivalencia.motivo as string });
+      warnings.push({ field: `material.${material.code}.datosQueFaltan`, severity: 'error', message: `Datos que faltan para ${material.code} a «${energyKey}»: ${equivalencia.datosQueFaltan.join('; ')}.` });
+    } else if (needsTvl && !hasTvl) {
       warnings.push({ field: `material.${material.code}.TVL`, severity: 'warning', message: `TVL not versioned for ${material.code} at ${energyKey}; fallback or alternate evidence may be used.` });
     }
   }
@@ -405,6 +411,106 @@ export function inverseArcher(
 }
 
 // ───────────────────────────────────────────────────────────────
+// PR-05 (auditoría de protección radiológica, 31-12-2026) — la equivalencia por densidad
+// NO vale para neutrones rápidos.
+//
+// `tvlTransmission`, `tvlThickness` y `exponentialThickness` traían un repliegue silencioso
+// «estimate from density»: sin TVL tabulado para la energía pedida estimaban
+// TVL ≈ TVL_ref · (2.35 / ρ), con un TVL de referencia de FOTONES en concreto. Para fotones en la
+// región Compton la equivalencia por masa por unidad de área es una aproximación defendible (es la
+// que usa `ininBloquesHD.tvlDisenoHD` y `shieldingOptimizer.requiredThickness`). Para NEUTRONES
+// RÁPIDOS es falsa, y además invierte el sentido del resultado: lo que modera y atenúa neutrones
+// rápidos es el HIDRÓGENO (dispersión elástica con un núcleo de masa casi igual), no la densidad
+// másica. Un tabique de alta densidad Fe–Ca–Si no lleva hidrógeno; el concreto sí (agua de
+// hidratación). Subir la densidad bajando el hidrógeno EMPEORA el blindaje neutrónico mientras la
+// fórmula promete un muro más delgado: con ρ = 5.0 g/cm³ el repliegue devolvía 295 mm donde el
+// concreto de 2.35 g/cm³ daba 629 mm — exactamente la razón de densidades 5.0/2.35, sin un solo
+// dato de neutrones de por medio.
+//
+// Este repositorio ya lo decía para el búnker de ciclotrón en `getCalculationAuditWarnings`:
+// «Cyclotron vaults are dominated by fast neutrons: the generic point-kernel engine is not valid»
+// (y `ininBloquesHD.revisarCertificado` avisa de que la composición XRF de los bloques no informa
+// ni O ni H, así que no permite evaluar fotoneutrones ni el TVL de neutrones del muro y la puerta).
+// Lo que faltaba era que el MOTOR se negara, en vez de publicar el número.
+//
+// Qué hace ahora: con una clave de energía de neutrones y sin TVL/HVL de neutrones medido para el
+// material, las tres funciones LANZAN `EquivalenciaPorDensidadNoValidaError` en lugar de estimar.
+// No se inventa aquí ninguna sección eficaz ni TVL de neutrones: el dato correcto (TVL de neutrones
+// medido, datos SRG del fabricante del ciclotrón o un cálculo Monte Carlo con la composición real,
+// hidrógeno incluido) no está en el repositorio, así que el resultado se BLOQUEA.
+//
+// Referencias: NCRP 151 §6 (neutrones, laberinto y puerta); IAEA SRS-47 (instalaciones de
+// ciclotrón); NCRP 144. Ninguna de ellas admite escalar un TVL de fotones por densidad para obtener
+// un espesor de neutrones.
+// ───────────────────────────────────────────────────────────────
+
+/** Clave de energía que designa neutrones (`neutron`, `neutrons`, `neutron_fast`, `neutrones`…). */
+export function esClaveNeutrones(energyKey: string | null | undefined): boolean {
+  return typeof energyKey === 'string' && /neutr/i.test(energyKey);
+}
+
+/** El material trae un TVL o HVL propio para esa clave (no hace falta escalar nada). */
+export function tieneDatoPropio(material: Pick<ShieldingMaterial, 'TVL_mm' | 'HVL_mm'>, energyKey: string): boolean {
+  const tvl = material.TVL_mm?.[energyKey];
+  const hvl = material.HVL_mm?.[energyKey];
+  return (Number.isFinite(tvl) && (tvl ?? 0) > 0) || (Number.isFinite(hvl) && (hvl ?? 0) > 0);
+}
+
+/** Resultado del cálculo bloqueado: qué se pidió, por qué no se puede y qué dato haría falta. */
+export class EquivalenciaPorDensidadNoValidaError extends Error {
+  readonly codigo = 'PR05_EQUIVALENCIA_DENSIDAD_NEUTRONES';
+  readonly energyKey: string;
+  readonly materialCode: string;
+  readonly densidad: number;
+  readonly datosQueFaltan: string[];
+  readonly referencias: string[];
+  constructor(material: Pick<ShieldingMaterial, 'code' | 'density'>, energyKey: string) {
+    super(
+      `Cálculo BLOQUEADO para «${material.code}» con clave de energía «${energyKey}»: la equivalencia por densidad ` +
+      `no es válida para neutrones rápidos. Lo que atenúa neutrones rápidos es el contenido de HIDRÓGENO ` +
+      `(moderación por dispersión elástica), no la densidad másica: escalar un TVL de fotones por ρ = ${material.density} g/cm³ ` +
+      `devolvería un muro MÁS DELGADO cuanto menos hidrógeno tiene el material, que es el sentido contrario al físico. ` +
+      `No se estima: hace falta TVL de neutrones medido del material, datos del fabricante (p. ej. SRG del ciclotrón) ` +
+      `o Monte Carlo con la composición real incluyendo O e H. Referencias: NCRP 151 §6; IAEA SRS-47; NCRP 144.`,
+    );
+    this.name = 'EquivalenciaPorDensidadNoValidaError';
+    this.energyKey = energyKey;
+    this.materialCode = material.code;
+    this.densidad = material.density;
+    this.datosQueFaltan = [
+      `TVL de neutrones medido para ${material.code} (no está en el catálogo de materiales)`,
+      'Fracción en masa de hidrógeno y oxígeno del material (la composición XRF del certificado no informa O ni H)',
+      'Término fuente de neutrones del acelerador (datos SRG del fabricante) o Monte Carlo equivalente',
+    ];
+    this.referencias = ['NCRP 151 §6', 'IAEA SRS-47', 'NCRP 144'];
+  }
+}
+
+/**
+ * ¿Se puede escalar por densidad para esta pareja material/energía? `permitida: false` sólo cuando la
+ * clave es de neutrones y el material no trae dato propio. Versión que NO lanza, para avisos de UI.
+ */
+export function verificarEquivalenciaPorDensidad(
+  material: Pick<ShieldingMaterial, 'code' | 'density' | 'TVL_mm' | 'HVL_mm'>,
+  energyKey: string,
+): { permitida: boolean; motivo: string | null; datosQueFaltan: string[] } {
+  if (tieneDatoPropio(material, energyKey)) return { permitida: true, motivo: null, datosQueFaltan: [] };
+  if (!esClaveNeutrones(energyKey)) return { permitida: true, motivo: null, datosQueFaltan: [] };
+  const e = new EquivalenciaPorDensidadNoValidaError(material, energyKey);
+  return { permitida: false, motivo: e.message, datosQueFaltan: e.datosQueFaltan };
+}
+
+/** Guarda común de los tres repliegues por densidad: lanza antes de publicar un número inventado. */
+function exigirEquivalenciaPorDensidadValida(
+  material: Pick<ShieldingMaterial, 'code' | 'density' | 'TVL_mm' | 'HVL_mm'>,
+  energyKey: string,
+): void {
+  if (esClaveNeutrones(energyKey) && !tieneDatoPropio(material, energyKey)) {
+    throw new EquivalenciaPorDensidadNoValidaError(material, energyKey);
+  }
+}
+
+// ───────────────────────────────────────────────────────────────
 // NCRP 151 — TVL forward transmission (therapy / nuclear gamma)
 // B(x) = 10^(−x/TVL)   —  exact exponential in base-10
 // ───────────────────────────────────────────────────────────────
@@ -416,7 +522,9 @@ export function tvlTransmission(
   if (thickness_mm <= 0) return 1.0;
   const tvl = material.TVL_mm?.[energyKey];
   if (!tvl || tvl <= 0) {
-    // Fallback: estimate from density
+    // PR-05: para neutrones no hay repliegue que valga — se bloquea antes de estimar.
+    exigirEquivalenciaPorDensidadValida(material, energyKey);
+    // Fallback (sólo fotones): estimate from density
     const refTVL = 350;
     const refDensity = 2.35;
     const estTVL = refTVL * (refDensity / material.density);
@@ -433,6 +541,8 @@ export function tvlThickness(
   if (unshieldedKerma_mSv <= designGoal_mSv) return 0;
   const tvl = material.TVL_mm?.[energyKey];
   if (!tvl || tvl <= 0) {
+    // PR-05: para neutrones no hay repliegue que valga — se bloquea antes de estimar.
+    exigirEquivalenciaPorDensidadValida(material, energyKey);
     const refTVL = 350;
     const refDensity = 2.35;
     const estTVL = refTVL * (refDensity / material.density);
@@ -457,6 +567,8 @@ export function exponentialThickness(
   const tvl = material.TVL_mm?.[energyKey];
   const hvl = material.HVL_mm?.[energyKey];
   if (!tvl && !hvl) {
+    // PR-05: para neutrones no hay repliegue que valga — se bloquea antes de estimar.
+    exigirEquivalenciaPorDensidadValida(material, energyKey);
     const refTVL = 170;
     const refDensity = 2.35;
     const estTVL = refTVL * (refDensity / material.density);
