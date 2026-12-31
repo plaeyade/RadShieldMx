@@ -16,6 +16,15 @@ export interface OccupancyProfile {
   descriptionEs: string;
   typicalUse: string[];
   ncrpReference: string; // Section reference
+  /**
+   * PR-07 (auditoría de protección radiológica, 31-12-2026). T de la Tabla 4.1 de NCRP 147 para
+   * este tipo de área. Es un PISO: un T menor sólo se aplica con justificación escrita
+   * (`factorOcupacionEfectivo`), nunca por omisión. Sin este campo el piso es el propio
+   * `occupancyFactor`.
+   */
+  occupancyFactorNCRP147?: number;
+  /** T mínimo admisible con justificación documentada (NCRP 147 Tabla 4.1, un escalón abajo). */
+  occupancyFactorMinimoJustificado?: number;
 }
 
 /** NCRP 147 Table A.1 — Occupancy Factors */
@@ -101,24 +110,52 @@ export const NCRP_OCCUPANCY_PROFILES: OccupancyProfile[] = [
     ncrpReference: 'NCRP 147 Table A.1, T=1/40'
   },
   {
+    // PR-07 (31-12-2026): traía T = 1/20, el valor que la Tabla 4.1 reserva a baños públicos,
+    // almacenes y exteriores con asientos. Un local comercial vecino lo ocupa su personal toda la
+    // jornada: en la Tabla 4.1 es «occupied space in nearby buildings» / área administrativa,
+    // T = 1. Los dos muros críticos del proyecto colindan con negocios ocupados y el error
+    // valía 1.3 décadas de espesor (log10(20)).
     id: 'store',
-    name: 'Retail Store / Commercial',
-    nameEs: 'Tienda / Comercial',
-    occupancyFactor: 0.05,
-    description: 'Commercial areas — customers and staff',
-    descriptionEs: 'Areas comerciales — clientes y personal',
-    typicalUse: ['Gift shop', 'Cafeteria', 'Pharmacy'],
-    ncrpReference: 'NCRP 147 Table A.1, T=1/20'
+    name: 'Retail Store / Commercial (occupied neighbouring premises)',
+    nameEs: 'Tienda / Comercial (local vecino ocupado)',
+    occupancyFactor: 1.0,
+    occupancyFactorNCRP147: 1.0,
+    occupancyFactorMinimoJustificado: 0.2,
+    description: 'Commercial areas occupied by their staff during the whole working day',
+    descriptionEs: 'Areas comerciales ocupadas por su personal durante toda la jornada',
+    typicalUse: ['Gift shop', 'Cafeteria', 'Pharmacy', 'Adjacent occupied business', 'Occupied space in nearby buildings'],
+    ncrpReference: 'NCRP 147 Table 4.1, T=1 (occupied space in nearby buildings); T=1/5 only with documented justification'
   },
   {
+    // PR-07 (31-12-2026): traía T = 1/20 y mezclaba «Playground» con la banqueta. La Tabla 4.1
+    // separa las dos cosas: un área de juego infantil es área plenamente ocupada (T = 1) y nunca
+    // puede heredar el T de un paso peatonal. El perfil queda en T = 1 y sólo baja a 1/5 con
+    // justificación escrita del tránsito real (`factorOcupacionEfectivo`).
     id: 'public_street',
     name: 'Public Street / Sidewalk',
     nameEs: 'Calle Publica / Banqueta',
-    occupancyFactor: 0.05,
-    description: 'Public thoroughfare — brief exposure',
-    descriptionEs: 'Via publica — exposicion breve',
-    typicalUse: ['Sidewalk', 'Public road', 'Playground'],
-    ncrpReference: 'NCRP 147 Table A.1, T=1/20'
+    occupancyFactor: 1.0,
+    occupancyFactorNCRP147: 1.0,
+    occupancyFactorMinimoJustificado: 0.2,
+    description: 'Public thoroughfare next to the facility — occupancy must be justified, not assumed',
+    descriptionEs: 'Via publica contigua a la instalacion — la ocupacion se justifica, no se supone',
+    typicalUse: ['Sidewalk', 'Public road'],
+    ncrpReference: 'NCRP 147 Table 4.1, T=1; T=1/5 only with documented justification of actual transit'
+  },
+  {
+    // PR-07 (31-12-2026): perfil propio para áreas de juego infantil, que la Tabla 4.1 enumera
+    // entre las áreas plenamente ocupadas («children\'s indoor play areas», T = 1). Antes
+    // «Playground» viajaba dentro del perfil de banqueta con T = 1/20.
+    id: 'playground',
+    name: 'Playground / Children Play Area',
+    nameEs: 'Area de Juego Infantil',
+    occupancyFactor: 1.0,
+    occupancyFactorNCRP147: 1.0,
+    occupancyFactorMinimoJustificado: 0.2,
+    description: 'Children play areas — fully occupied area; children are the most sensitive group',
+    descriptionEs: 'Areas de juego infantil — area plenamente ocupada; los ninos son el grupo mas sensible',
+    typicalUse: ['Playground', 'Children indoor play area', 'School yard', 'Kindergarten'],
+    ncrpReference: "NCRP 147 Table 4.1, T=1 (children's indoor play areas)"
   },
   {
     id: 'darkroom',
@@ -156,21 +193,103 @@ export const NCRP_DESIGN_GOALS = {
   console: P_NO_CONTROLADA_mSv_semana,
 } as const;
 
+/** Perfil por `id`; lanza si el id no existe (el catálogo es fuente única). */
+export function perfilOcupacion(id: string): OccupancyProfile {
+  const perfil = NCRP_OCCUPANCY_PROFILES.find((p) => p.id === id);
+  if (!perfil) throw new Error(`Perfil de ocupación desconocido: ${id}`);
+  return perfil;
+}
+
 /** Suggest occupancy profile based on region/barrier name keywords */
 export function suggestOccupancyProfile(name: string): OccupancyProfile {
   const lower = name.toLowerCase();
-  if (lower.includes('control')) return NCRP_OCCUPANCY_PROFILES[0];
-  if (lower.includes('oficina') || lower.includes('office')) return NCRP_OCCUPANCY_PROFILES[1];
-  if (lower.includes('paciente') || lower.includes('patient')) return NCRP_OCCUPANCY_PROFILES[2];
-  if (lower.includes('pasillo') || lower.includes('corridor') || lower.includes('hall')) return NCRP_OCCUPANCY_PROFILES[3];
-  if (lower.includes('elevador') || lower.includes('elevator') || lower.includes('escalera')) return NCRP_OCCUPANCY_PROFILES[4];
-  if (lower.includes('espera') || lower.includes('waiting') || lower.includes('lobby')) return NCRP_OCCUPANCY_PROFILES[5];
-  if (lower.includes('bano') || lower.includes('restroom') || lower.includes('locker')) return NCRP_OCCUPANCY_PROFILES[6];
-  if (lower.includes('estacionamiento') || lower.includes('parking')) return NCRP_OCCUPANCY_PROFILES[7];
-  if (lower.includes('tienda') || lower.includes('store') || lower.includes('cafeteria')) return NCRP_OCCUPANCY_PROFILES[8];
-  if (lower.includes('calle') || lower.includes('street') || lower.includes('exterior')) return NCRP_OCCUPANCY_PROFILES[9];
+  if (lower.includes('control')) return perfilOcupacion('control_room');
+  if (lower.includes('oficina') || lower.includes('office')) return perfilOcupacion('office');
+  if (lower.includes('paciente') || lower.includes('patient')) return perfilOcupacion('patient_room');
+  if (lower.includes('pasillo') || lower.includes('corridor') || lower.includes('hall')) return perfilOcupacion('corridor');
+  if (lower.includes('elevador') || lower.includes('elevator') || lower.includes('escalera')) return perfilOcupacion('elevator');
+  if (lower.includes('espera') || lower.includes('waiting') || lower.includes('lobby')) return perfilOcupacion('waiting_room');
+  if (lower.includes('bano') || lower.includes('restroom') || lower.includes('locker')) return perfilOcupacion('restroom');
+  if (lower.includes('estacionamiento') || lower.includes('parking')) return perfilOcupacion('parking');
+  // PR-07: áreas de juego infantil ANTES que tienda y calle; la Tabla 4.1 las pone en T = 1.
+  if (lower.includes('juego') || lower.includes('playground') || lower.includes('ludoteca') || lower.includes('kinder') || lower.includes('guarderia') || lower.includes('guardería')) return perfilOcupacion('playground');
+  // PR-07: un negocio vecino ocupado es «occupied space in nearby buildings» (T = 1).
+  if (lower.includes('tienda') || lower.includes('store') || lower.includes('cafeteria') || lower.includes('negocio') || lower.includes('comercio') || lower.includes('comercial') || lower.includes('local') || lower.includes('spa')) return perfilOcupacion('store');
+  if (lower.includes('calle') || lower.includes('street') || lower.includes('banqueta') || lower.includes('exterior')) return perfilOcupacion('public_street');
   // Default: corridor for unknown
-  return NCRP_OCCUPANCY_PROFILES[3];
+  return perfilOcupacion('corridor');
+}
+
+/**
+ * PR-07 — T efectivo con justificación OBLIGATORIA por debajo del valor de la Tabla 4.1.
+ *
+ * NCRP 147 Tabla 4.1 da el T que corresponde a cada tipo de área. Rebajarlo reduce el espesor
+ * requerido (B = P/(K·T), de modo que pasar de T = 1 a T = 1/20 ahorra log10(20) = 1.3 décadas),
+ * así que la rebaja no puede aplicarse por omisión: exige una justificación escrita, y nunca
+ * por debajo de `occupancyFactorMinimoJustificado`. Sin justificación suficiente se devuelve el
+ * valor de la Tabla 4.1 (conservador) y un aviso de auditoría.
+ */
+export const JUSTIFICACION_MINIMA_CARACTERES = 20;
+
+export interface FactorOcupacionEfectivo {
+  /** T que debe usar el motor. */
+  T: number;
+  /** T que pidió el proyecto (sin corregir). */
+  TSolicitado: number;
+  /** T de la Tabla 4.1 para el tipo de área. */
+  TNCRP147: number;
+  /** `true` si se descartó el T pedido por falta de justificación o por quedar bajo el mínimo. */
+  rechazado: boolean;
+  /** Aviso de auditoría en español, o `null` si el T pedido se aceptó tal cual. */
+  aviso: string | null;
+}
+
+export function factorOcupacionEfectivo(
+  perfil: Pick<OccupancyProfile, 'id' | 'nameEs' | 'occupancyFactor' | 'occupancyFactorNCRP147' | 'occupancyFactorMinimoJustificado'>,
+  TSolicitado: number,
+  justificacion?: string | null,
+): FactorOcupacionEfectivo {
+  const TNCRP147 = perfil.occupancyFactorNCRP147 ?? perfil.occupancyFactor;
+  const minimo = perfil.occupancyFactorMinimoJustificado ?? TNCRP147;
+  const valido = Number.isFinite(TSolicitado) && TSolicitado > 0 && TSolicitado <= 1;
+  if (!valido) {
+    return {
+      T: TNCRP147,
+      TSolicitado,
+      TNCRP147,
+      rechazado: true,
+      aviso: `Factor de ocupación fuera de (0, 1] en «${perfil.nameEs}»: se usa T = ${TNCRP147} de NCRP 147 Tabla 4.1.`,
+    };
+  }
+  if (TSolicitado >= TNCRP147) {
+    return { T: TSolicitado, TSolicitado, TNCRP147, rechazado: false, aviso: null };
+  }
+  const motivo = (justificacion ?? '').trim();
+  if (motivo.length < JUSTIFICACION_MINIMA_CARACTERES) {
+    return {
+      T: TNCRP147,
+      TSolicitado,
+      TNCRP147,
+      rechazado: true,
+      aviso: `T = ${TSolicitado} en «${perfil.nameEs}» queda por debajo del T = ${TNCRP147} de NCRP 147 Tabla 4.1 y NO trae justificación escrita: se calcula con T = ${TNCRP147}. Documente la ocupación real (rotación de personas, horario) para poder bajarlo.`,
+    };
+  }
+  if (TSolicitado < minimo) {
+    return {
+      T: minimo,
+      TSolicitado,
+      TNCRP147,
+      rechazado: true,
+      aviso: `T = ${TSolicitado} en «${perfil.nameEs}» queda por debajo del mínimo justificable de NCRP 147 Tabla 4.1 (T = ${minimo}): se calcula con T = ${minimo} aunque haya justificación.`,
+    };
+  }
+  return {
+    T: TSolicitado,
+    TSolicitado,
+    TNCRP147,
+    rechazado: false,
+    aviso: `T = ${TSolicitado} en «${perfil.nameEs}», por debajo del T = ${TNCRP147} de NCRP 147 Tabla 4.1, se aplica con la justificación documentada: «${motivo}».`,
+  };
 }
 
 /** Get design goal (P) based on area type */
@@ -181,7 +300,9 @@ export function getDesignGoal(areaType: 'controlled' | 'uncontrolled' | 'public'
 /** Format occupancy factor for display */
 export function formatOccupancy(factor: number): string {
   if (factor === 1) return '1 (total)';
+  if (factor === 0.5) return '1/2 (media jornada)';
   if (factor === 0.2) return '1/5 (parcial)';
+  if (factor === 0.125) return '1/8 (puerta de pasillo)';
   if (factor === 0.05) return '1/20 (ocasional)';
   if (factor === 0.025) return '1/40 (raro)';
   if (factor === 0) return '0 (no ocupado)';

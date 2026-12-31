@@ -393,6 +393,16 @@ export interface Barrier {
   barrierType: 'primary' | 'secondary' | 'leakage' | 'scatter' | 'nuclear';
   useFactor: number; // U
   occupancyFactor: number; // T
+  /**
+   * PR-07 (31-12-2026): perfil de ocupación de NCRP_OCCUPANCY_PROFILES al que pertenece el área
+   * protegida. Fija el T de la Tabla 4.1 de NCRP 147 que sirve de piso a `occupancyFactor`.
+   */
+  occupancyProfileId?: string;
+  /**
+   * PR-07: justificación ESCRITA para usar un T menor que el de la Tabla 4.1 (ocupación real:
+   * rotación de personas, horario). Sin ella el motor calcula con el T de la Tabla 4.1 y avisa.
+   */
+  occupancyJustification?: string;
   // NCRP 151: ángulo de dispersión del paciente para barreras secundarias (por omisión 30°, conservador)
   scatterAngle_deg?: number;
   designGoal_mSv_per_wk: number; // P
