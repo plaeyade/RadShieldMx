@@ -30,6 +30,11 @@ import {
   getCalculationAuditWarnings,
   getShieldingEnergyKey,
 } from '@/lib/shieldingMath';
+import {
+  NCRP_OCCUPANCY_PROFILES,
+  factorOcupacionEfectivo,
+  type FactorOcupacionEfectivo,
+} from '@/lib/ncrpOccupancy';
 import { buildCalculationCacheKey } from '@/lib/calculationCacheKey';
 import { espesorPET511 } from '@/lib/transmisionTG108';
 import { ESPECTROS_TERAPIA, espesorTerapiaGP, lineaEstrecha, MODALIDAD_NUCLIDO_TERAPIA, notasTerapia, nuclidoTerapiaDe, REFERENCIA_GP_ANS643 } from '@/lib/terapiaEspectroGP';
@@ -107,6 +112,33 @@ export function agruparFuentesPorMetodo(sources: RadiationSource[]): GrupoFuente
   return [...grupos].map(([clave, fuentes]) => ({ clave, fuentes }));
 }
 
+/**
+ * PR-07 (auditoría de protección radiológica, 31-12-2026) — T que debe usar el motor para una
+ * barrera. NCRP 147 Tabla 4.1 fija el T de cada tipo de área; rebajarlo baja el espesor requerido
+ * (B = P/(K·T): de T = 1 a T = 1/20 son log10(20) = 1.3 décadas), así que la rebaja exige una
+ * justificación ESCRITA en `occupancyJustification` y nunca se aplica por omisión. Sin perfil
+ * declarado se conserva el comportamiento anterior, salvo el repliegue a T = 1 fuera de (0, 1].
+ */
+export function factorOcupacionDeBarrera(b: Barrier): FactorOcupacionEfectivo {
+  const perfil = b.occupancyProfileId
+    ? NCRP_OCCUPANCY_PROFILES.find((p) => p.id === b.occupancyProfileId)
+    : undefined;
+  if (!perfil) {
+    const valido = Number.isFinite(b.occupancyFactor) && b.occupancyFactor > 0 && b.occupancyFactor <= 1;
+    const T = valido ? b.occupancyFactor : 1;
+    return {
+      T,
+      TSolicitado: b.occupancyFactor,
+      TNCRP147: T,
+      rechazado: !valido,
+      aviso: valido
+        ? null
+        : `Factor de ocupación fuera de (0, 1] en «${b.name}»: se calcula con T = 1 (NCRP 147 Tabla 4.1, caso conservador).`,
+    };
+  }
+  return factorOcupacionEfectivo(perfil, b.occupancyFactor, b.occupancyJustification);
+}
+
 interface EvalGrupo {
   requiredThickness: Record<string, number>;
   maxKerma: number;
@@ -143,8 +175,9 @@ function evaluarGrupo(
   // Ciclotrón: el motor genérico (Γ·A/d² con TVL gamma) subestima ~100× la fuente de neutrones y
   // usa TVL de fotones: no se publica espesor; el aviso de auditoría remite al módulo de ciclotrón/MC.
   const esCiclotron = sources[0]?.modality.category === 'cyclotron';
-  // NCRP 147/151: B = P / (K·T). T fuera de (0, 1] → T = 1 (conservador; la auditoría lo marca).
-  const T = Number.isFinite(b.occupancyFactor) && b.occupancyFactor > 0 && b.occupancyFactor <= 1 ? b.occupancyFactor : 1;
+  // NCRP 147/151: B = P / (K·T). PR-07 (31-12-2026): el T no puede quedar por debajo del de la
+  // Tabla 4.1 de NCRP 147 sin justificación ESCRITA; sin ella se calcula con el de la tabla.
+  const { T } = factorOcupacionDeBarrera(b);
   const metaEfectiva = b.designGoal_mSv_per_wk / T;
   // I-131 / Lu-177 / Tc-99m: espectro completo con buildup GP (ANSI/ANS-6.4.3) y regla max(haz estrecho, haz ancho) (Fase 11).
   const nuclidoGP = esCiclotron ? null : nuclidoTerapiaDe(sources);
@@ -364,8 +397,18 @@ function calcularUna(
     energyKey,
     minSourceDistance_m,
   }), ...avisosExtra];
-  const T = Number.isFinite(b.occupancyFactor) && b.occupancyFactor > 0 && b.occupancyFactor <= 1 ? b.occupancyFactor : 1;
+  const ocupacion = factorOcupacionDeBarrera(b);
+  const T = ocupacion.T;
   const metaEfectiva = b.designGoal_mSv_per_wk / T;
+  // PR-07 (31-12-2026): si el proyecto pidió un T menor que el de la Tabla 4.1 de NCRP 147 sin
+  // justificación escrita, el cálculo usa el de la tabla y la barrera lo lleva como aviso.
+  if (ocupacion.aviso) {
+    calculationWarnings.push({
+      field: 'occupancyFactor',
+      severity: ocupacion.rechazado ? 'error' : 'warning',
+      message: ocupacion.aviso,
+    });
+  }
   // Códigos del importador CAD («concreto», «plomo»…) → catálogo (Fase 4).
   const codigo = codigoCatalogo(b.materialCode);
   const selectedMaterial = MATERIALS.find((mat) => mat.code === codigo) ?? MATERIALS[0];
