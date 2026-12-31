@@ -403,6 +403,21 @@ export interface Barrier {
    * rotación de personas, horario). Sin ella el motor calcula con el T de la Tabla 4.1 y avisa.
    */
   occupancyJustification?: string;
+  /**
+   * PR-08 (31-12-2026): altura (m) sobre el piso a la que ARRANCA el blindaje instalado. Sin
+   * declarar se supone el piso (0.00 m) y el comportamiento no cambia. Con un arranque por encima
+   * del piso queda una franja sin blindaje que `coberturaVerticalEfectiva` exige justificar por
+   * geometría (NCRP 147 §4.3: del piso a 2.1 m).
+   */
+  alturaInicioBlindaje_m?: number;
+  /** PR-08: altura (m) sobre el piso a la que TERMINA el blindaje instalado. Sin declarar, >= 2.1 m. */
+  alturaFinBlindaje_m?: number;
+  /**
+   * PR-08: justificación geométrica ESCRITA de la franja sin blindaje (cálculo del ángulo
+   * fuente → franja → ocupación vecina a todas las alturas ocupadas). Sin ella el motor avisa con
+   * severidad de error, igual que `occupancyJustification` en PR-07.
+   */
+  franjaSinBlindajeJustificacion?: string;
   // NCRP 151: ángulo de dispersión del paciente para barreras secundarias (por omisión 30°, conservador)
   scatterAngle_deg?: number;
   designGoal_mSv_per_wk: number; // P

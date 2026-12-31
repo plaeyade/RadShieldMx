@@ -35,6 +35,7 @@ import {
   factorOcupacionEfectivo,
   type FactorOcupacionEfectivo,
 } from '@/lib/ncrpOccupancy';
+import { coberturaVerticalEfectiva } from '@/lib/coberturaVerticalBarrera';
 import { buildCalculationCacheKey } from '@/lib/calculationCacheKey';
 import { espesorPET511 } from '@/lib/transmisionTG108';
 import { ESPECTROS_TERAPIA, espesorTerapiaGP, lineaEstrecha, MODALIDAD_NUCLIDO_TERAPIA, notasTerapia, nuclidoTerapiaDe, REFERENCIA_GP_ANS643 } from '@/lib/terapiaEspectroGP';
@@ -137,6 +138,15 @@ export function factorOcupacionDeBarrera(b: Barrier): FactorOcupacionEfectivo {
     };
   }
   return factorOcupacionEfectivo(perfil, b.occupancyFactor, b.occupancyJustification);
+}
+
+/**
+ * PR-08 (auditoría de protección radiológica, 31-12-2026) — cobertura vertical que el motor usa para
+ * una barrera, y su aviso. Mismo papel que `factorOcupacionDeBarrera` para el factor de ocupación de
+ * PR-07: una barrera que no declara su extensión vertical se comporta igual que antes.
+ */
+export function coberturaVerticalDeBarrera(b: Barrier) {
+  return coberturaVerticalEfectiva(b);
 }
 
 interface EvalGrupo {
@@ -407,6 +417,17 @@ function calcularUna(
       field: 'occupancyFactor',
       severity: ocupacion.rechazado ? 'error' : 'warning',
       message: ocupacion.aviso,
+    });
+  }
+  // PR-08 (31-12-2026): una franja sin blindaje (el blindaje que no arranca en el piso o no llega a
+  // 2.1 m) exige justificación geométrica ESCRITA, igual que el T menor de PR-07. Sin ella el aviso
+  // es de error. Una barrera que no declara su extensión vertical no cambia de comportamiento.
+  const cobertura = coberturaVerticalDeBarrera(b);
+  if (cobertura.aviso) {
+    calculationWarnings.push({
+      field: 'franjaSinBlindaje',
+      severity: cobertura.rechazado ? 'error' : 'warning',
+      message: cobertura.aviso,
     });
   }
   // Códigos del importador CAD («concreto», «plomo»…) → catálogo (Fase 4).
