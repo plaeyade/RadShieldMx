@@ -92,6 +92,49 @@ export function tvlFugaHD(densidad: number, energia: EnergiaHD | '10' | '15' | '
   return +(Math.max(TABLA_B_7[energia].tvl1_cm * RHO_CONCRETO, TABLA_B_2.steel[energia].tvl1_cm * RHO_ACERO) / densidad).toFixed(1);
 }
 
+/**
+ * PR-05 (auditoría de protección radiológica, 31-12-2026) — `tvlDisenoHD` y `tvlFugaHD` escalan por
+ * MASA un TVL de FOTONES de NCRP 151 a la densidad del bloque. Para fotones de MV (región Compton,
+ * donde μ/ρ depende poco del material) eso es defendible y conservador. Para NEUTRONES RÁPIDOS no
+ * lo es: la atenuación la gobierna el contenido de HIDRÓGENO (moderación por dispersión elástica),
+ * no la densidad. La composición XRF del certificado del ININ no informa ni O ni H
+ * (`revisarCertificado`), de modo que ni siquiera se sabe cuánto hidrógeno tiene el bloque; y una
+ * mezcla Fe–Ca–Si seca tiene mucho menos que el concreto, que lleva agua de hidratación.
+ *
+ * Por eso aquí no hay función que devuelva un TVL de neutrones del bloque: sustituir concreto por
+ * tabique de alta densidad «escalando por densidad» en una barrera de neutrones (búnker de
+ * ciclotrón, o laberinto y puerta de un linac de ≥ 10 MV) queda BLOQUEADO, y quien lo pida recibe
+ * el motivo y la lista de datos que faltan, no una cifra.
+ *
+ * Referencias: NCRP 151 §6; IAEA SRS-47; NCRP 144.
+ */
+export interface SustitucionNeutrones {
+  /** Siempre `false` mientras no exista TVL de neutrones medido del bloque. */
+  admisible: false;
+  motivo: string;
+  datosQueFaltan: string[];
+  referencias: string[];
+}
+
+export function sustitucionPorDensidadEnBarreraDeNeutrones(densidad: number, materialSustituido = 'concreto 2.35 g/cm³'): SustitucionNeutrones {
+  return {
+    admisible: false,
+    motivo:
+      `No se admite sustituir ${materialSustituido} por bloque HD de ${densidad} g/cm³ escalando por densidad en una ` +
+      'barrera de neutrones: para neutrones rápidos la equivalencia por densidad no aplica. Lo que atenúa es el ' +
+      'hidrógeno (moderación), que el bloque de alta densidad no tiene y el concreto sí (agua de hidratación). ' +
+      'Más densidad con menos hidrógeno EMPEORA el blindaje neutrónico mientras la equivalencia por masa promete ' +
+      'un muro más delgado. Resultado bloqueado: no se estima.',
+    datosQueFaltan: [
+      'TVL de neutrones medido del bloque (el certificado ININ CE.CB.LSCD-589/TD/2024 sólo mide Co-60, 6 MV y 18 MV: fotones)',
+      'Fracciones en masa de O y H del bloque (la Tabla A.2 del certificado, por XRF, no las informa)',
+      'Requisito escrito del fabricante del acelerador sobre el concreto (densidad Y contenido de hidrógeno/agua)',
+      'Memoria de neutrones: datos SRG del fabricante o Monte Carlo con la composición real',
+    ],
+    referencias: ['NCRP 151 §6', 'IAEA SRS-47', 'NCRP 144'],
+  };
+}
+
 /** Cota inferior física: ninguna mezcla de concreto y hierro atenúa por masa mejor que el mejor de los dos. */
 export function tvlCotaInferior(densidad: number, energia: EnergiaHD): number {
   return +(Math.min(TABLA_B_2.concrete[energia].tvle_cm * RHO_CONCRETO, TABLA_B_2.steel[energia].tvle_cm * RHO_ACERO) / densidad).toFixed(1);
